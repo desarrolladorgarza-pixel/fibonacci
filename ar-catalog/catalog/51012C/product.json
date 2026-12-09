@@ -73,8 +73,8 @@
   "extractedAt": "2026-12-09",
   "model": {
     "generator": "starter-plgr",
-    "src": "model.glb",
-    "arSrc": "model-ar.glb",
+    "src": "model-hq.glb",
+    "arSrc": "model-hq-ar.glb",
     "explode": "Explosionado",
     "dimensionsMm": [
       337,
@@ -96,7 +96,8 @@
       0.518,
       0.259
     ],
-    "note": "Modelo 3D paramétrico construido a partir de las fotos del catálogo; proporciones y medidas aproximadas."
+    "note": "Modelo 3D paramétrico construido a partir de las fotos del catálogo; proporciones y medidas aproximadas. Aristas, texturas y sombras de contacto procesadas en Blender.",
+    "baseSrc": "model.glb"
   },
   "hotspots": [
     {
@@ -215,5 +216,11 @@
       ],
       "photo": 5
     }
-  ]
+  ],
+  "spin": {
+    "frames": 24,
+    "pattern": "spin/{i}.webp",
+    "width": 800,
+    "height": 640
+  }
 }

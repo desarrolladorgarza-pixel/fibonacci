@@ -675,3 +675,13 @@ dialog p {
 #spin-row {
   flex: 1 1 100%;
 }
+
+/* La fila de miniaturas se desplaza por dentro; no debe ensanchar el panel. */
+.dock {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.angles,
+.controls {
+  min-width: 0;
+}
