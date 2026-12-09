@@ -1,0 +1,219 @@
+{
+  "code": "51012C",
+  "title": "MARCHA NIPPONDENSO PLGR 12V 10 DIENTES MOTOR CUMMINS ISC",
+  "shortTitle": "MARCHA NIPPONDENSO PLGR CW 12V 10D PA90",
+  "brand": "TOTAL PARTS",
+  "system": "ELÉCTRICO",
+  "group": "MARCHAS ALTERNADORES COMPLETOS",
+  "subgroup": "MARCHA - COMPLETA",
+  "specs": [
+    {
+      "label": "SISTEMA OEM",
+      "value": "NIPPONDENSO"
+    },
+    {
+      "label": "VOLTS",
+      "value": "12V"
+    },
+    {
+      "label": "GIRO",
+      "value": "CW DERECHO - HORARIO"
+    },
+    {
+      "label": "NUMERO DE DIENTES",
+      "value": "10"
+    },
+    {
+      "label": "REFERENCIA",
+      "value": "428000-7150"
+    },
+    {
+      "label": "REFERENCIA",
+      "value": "190-6357"
+    },
+    {
+      "label": "SERIE",
+      "value": "PLGR"
+    }
+  ],
+  "applications": [],
+  "photos": [
+    {
+      "file": "photos/51012C.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C.jpg",
+      "cutout": "cutouts/51012C.webp"
+    },
+    {
+      "file": "photos/51012C_b.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C_b.jpg",
+      "cutout": "cutouts/51012C_b.webp"
+    },
+    {
+      "file": "photos/51012C_c.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C_c.jpg",
+      "cutout": "cutouts/51012C_c.webp"
+    },
+    {
+      "file": "photos/51012C_d.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C_d.jpg",
+      "cutout": "cutouts/51012C_d.webp"
+    },
+    {
+      "file": "photos/51012C_e.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C_e.jpg",
+      "cutout": "cutouts/51012C_e.webp"
+    },
+    {
+      "file": "photos/51012C_f.jpg",
+      "source": "https://img.ciosa.com/products_images/51012C/51012C_f.jpg",
+      "cutout": "cutouts/51012C_f.webp"
+    }
+  ],
+  "source": "https://www.ciosa.com/productos/detalle/51012C",
+  "extractedAt": "2026-12-09",
+  "model": {
+    "generator": "starter-plgr",
+    "src": "model.glb",
+    "arSrc": "model-ar.glb",
+    "explode": "Explosionado",
+    "dimensionsMm": [
+      337,
+      222,
+      187
+    ],
+    "center": [
+      -0.003,
+      0.111,
+      0
+    ],
+    "sceneCenter": [
+      -0.003,
+      0.259,
+      -0.036
+    ],
+    "sceneSize": [
+      0.591,
+      0.518,
+      0.259
+    ],
+    "note": "Modelo 3D paramétrico construido a partir de las fotos del catálogo; proporciones y medidas aproximadas."
+  },
+  "hotspots": [
+    {
+      "id": "pinon",
+      "label": "Piñón",
+      "text": "Engrana con la cremallera del volante para dar el primer giro al motor.",
+      "spec": {
+        "label": "NUMERO DE DIENTES",
+        "value": "10"
+      },
+      "position": [
+        0.146,
+        0.12,
+        0.006
+      ],
+      "normal": [
+        0.3,
+        0.9,
+        0.3
+      ],
+      "photo": 3
+    },
+    {
+      "id": "brida",
+      "label": "Brida de montaje",
+      "text": "Cara maquinada con tres barrenos: es donde la marcha se atornilla al motor.",
+      "position": [
+        0.09,
+        0.106,
+        -0.064
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "photo": 3
+    },
+    {
+      "id": "reduccion",
+      "label": "Reducción planetaria",
+      "text": "Juego de engranes que multiplica el par del motor eléctrico antes del piñón.",
+      "spec": {
+        "label": "SERIE",
+        "value": "PLGR"
+      },
+      "position": [
+        0.042,
+        0.119,
+        0.05
+      ],
+      "normal": [
+        0,
+        0.3,
+        1
+      ],
+      "photo": 0
+    },
+    {
+      "id": "campo",
+      "label": "Carcasa de campo",
+      "text": "Aloja el inducido y los campos del motor eléctrico.",
+      "spec": {
+        "label": "GIRO",
+        "value": "CW DERECHO - HORARIO"
+      },
+      "position": [
+        -0.085,
+        0.129,
+        0.036
+      ],
+      "normal": [
+        0,
+        0.6,
+        0.8
+      ],
+      "photo": 4
+    },
+    {
+      "id": "solenoide",
+      "label": "Solenoide",
+      "text": "Empuja el piñón hacia el volante y cierra el circuito de potencia.",
+      "spec": {
+        "label": "SISTEMA OEM",
+        "value": "NIPPONDENSO"
+      },
+      "position": [
+        0.02,
+        0.212,
+        0.025
+      ],
+      "normal": [
+        0,
+        0.6,
+        0.8
+      ],
+      "photo": 2
+    },
+    {
+      "id": "bornes",
+      "label": "Bornes de cobre",
+      "text": "Entrada del cable de batería y puente de cobre hacia el motor.",
+      "spec": {
+        "label": "VOLTS",
+        "value": "12V"
+      },
+      "position": [
+        -0.09,
+        0.187,
+        0.016
+      ],
+      "normal": [
+        -0.6,
+        0.3,
+        0.7
+      ],
+      "photo": 5
+    }
+  ]
+}

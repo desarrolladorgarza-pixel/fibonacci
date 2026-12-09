@@ -1,0 +1,113 @@
+{
+  "code": "55418C",
+  "title": "Bomba de gasolina módulo ford ecosport 03-08",
+  "shortTitle": "BOMBA FORD COURIER, ECOSPORT, FIESTA",
+  "brand": "INJEKTION",
+  "system": "FUEL",
+  "group": "BOMBAS DE GASOLINA",
+  "subgroup": "BOMBA - MODULO",
+  "specs": [
+    {
+      "label": "DATOS EXTRAS",
+      "value": "MPFI"
+    },
+    {
+      "label": "OEM",
+      "value": "2N159H307AA"
+    },
+    {
+      "label": "BOSCH",
+      "value": "0 580 314 022"
+    },
+    {
+      "label": "ALTO",
+      "value": "ABIERTA 22.5 CMS - CERRADA 15.5 CMS"
+    },
+    {
+      "label": "TIPO",
+      "value": "Modulo S/Regulador"
+    },
+    {
+      "label": "VOLTS",
+      "value": "12V"
+    },
+    {
+      "label": "KEM",
+      "value": "8252-E"
+    },
+    {
+      "label": "KEM",
+      "value": "8308-E"
+    },
+    {
+      "label": "CARTER",
+      "value": "P90170"
+    },
+    {
+      "label": "PRESION LIBRAS",
+      "value": "45 (PSI)"
+    },
+    {
+      "label": "AMPERAJE",
+      "value": "6"
+    },
+    {
+      "label": "FLOTADOR (OHM)",
+      "value": "E 16 - F 160"
+    },
+    {
+      "label": "FLUJO ( LPH )",
+      "value": "≥ 100 LPH"
+    }
+  ],
+  "applications": [
+    {
+      "from": "2006",
+      "to": "2012",
+      "make": "ford",
+      "model": "courier",
+      "info": "",
+      "engine": "4 cilindros 1.6 litros"
+    },
+    {
+      "from": "2004",
+      "to": "2008",
+      "make": "ford",
+      "model": "ecosport",
+      "info": "",
+      "engine": "4 cilindros 2.0 litros"
+    },
+    {
+      "from": "2001",
+      "to": "2008",
+      "make": "ford",
+      "model": "fiesta",
+      "info": "",
+      "engine": "4 cilindros 1.6 litros"
+    }
+  ],
+  "photos": [
+    {
+      "file": "photos/55418C.jpg",
+      "source": "https://img.ciosa.com/products_images/55418C/55418C.jpg",
+      "cutout": "cutouts/55418C.webp"
+    },
+    {
+      "file": "photos/55418C_b.jpg",
+      "source": "https://img.ciosa.com/products_images/55418C/55418C_b.jpg",
+      "cutout": "cutouts/55418C_b.webp"
+    },
+    {
+      "file": "photos/55418C_c.jpg",
+      "source": "https://img.ciosa.com/products_images/55418C/55418C_c.jpg",
+      "cutout": "cutouts/55418C_c.webp"
+    },
+    {
+      "file": "photos/55418C_d.jpg",
+      "source": "https://img.ciosa.com/products_images/55418C/55418C_d.jpg",
+      "cutout": "cutouts/55418C_d.webp"
+    }
+  ],
+  "source": "https://www.ciosa.com/productos/detalle/55418C",
+  "extractedAt": "2026-12-09"
+}

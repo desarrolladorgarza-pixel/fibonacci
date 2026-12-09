@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Catálogo AR de autopartes</title>
+    <meta
+      name="claude:search"
+      content="Visor de autopartes en realidad aumentada. Muestra una pieza mecánica del catálogo como modelo 3D con puntos de detalle, vista explosionada y fichas de descripción, características técnicas y aplicaciones de vehículos, y permite colocarla en tu espacio con la cámara. Interfaz oscura con acento naranja."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="vendor/model-viewer.min.js"></script>
+    <script src="vendor/qrcode.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <model-viewer
+      id="viewer"
+      alt="Modelo 3D de la pieza"
+      camera-controls
+      touch-action="none"
+      interaction-prompt="none"
+      ar
+      ar-modes="webxr quick-look"
+      ar-placement="floor"
+      shadow-intensity="1.1"
+      shadow-softness="0.9"
+      exposure="0.95"
+      tone-mapping="neutral"
+      min-field-of-view="6deg"
+      min-camera-orbit="auto auto 0.12m"
+    >
+      <!-- Los puntos de detalle se insertan aquí (slot="hotspot-…"). -->
+
+      <!-- Modo «foto real»: la foto recortada del catálogo sobre la cámara. -->
+      <div id="photo-stage" hidden>
+        <video id="camera" playsinline muted></video>
+        <img id="cutout" alt="" draggable="false" />
+      </div>
+
+      <div id="ui">
+        <header class="bar">
+          <button id="product-button" class="product" aria-haspopup="dialog">
+            <img id="product-thumb" alt="" />
+            <span class="product-text">
+              <strong id="product-code"></strong>
+              <span id="product-title"></span>
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <div id="modes" class="segmented" role="tablist" aria-label="Modo de vista">
+            <button role="tab" data-mode="model" aria-selected="true">Modelo 3D</button>
+            <button role="tab" data-mode="photo" aria-selected="false">Foto real</button>
+          </div>
+        </header>
+
+        <p id="status" class="status" role="status" hidden></p>
+
+        <div class="dock">
+          <section id="sheet" class="sheet" hidden aria-live="polite">
+            <header>
+              <h2 id="sheet-title"></h2>
+              <button id="sheet-close" class="icon" aria-label="Cerrar ficha">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </header>
+            <div id="sheet-body"></div>
+          </section>
+
+          <nav id="tabs" class="chips" aria-label="Información de la pieza">
+            <button data-tab="description" aria-expanded="false">Descripción</button>
+            <button data-tab="specs" aria-expanded="false">Características</button>
+            <button data-tab="applications" aria-expanded="false">Aplicaciones</button>
+            <button data-tab="photos" aria-expanded="false">Fotos</button>
+          </nav>
+
+          <div id="model-controls" class="controls">
+            <label class="slider">
+              <span>Vista explosionada</span>
+              <input id="explode" type="range" min="0" max="1" step="0.01" value="0" />
+            </label>
+            <label class="switch">
+              <input id="cards" type="checkbox" checked />
+              <span>Fichas 3D</span>
+            </label>
+            <button id="ar-button" class="primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5" />
+              </svg>
+              Ver en mi espacio
+            </button>
+          </div>
+
+          <div id="photo-controls" class="controls" hidden>
+            <div id="angles" class="angles" role="group" aria-label="Ángulo de la foto"></div>
+            <button id="camera-button" class="primary">Activar cámara</button>
+          </div>
+        </div>
+      </div>
+
+      <button slot="exit-webxr-ar-button" class="exit-ar" aria-label="Salir de AR">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </model-viewer>
+
+    <dialog id="picker" aria-labelledby="picker-title">
+      <header>
+        <h2 id="picker-title">Piezas del catálogo</h2>
+        <button class="icon" data-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <ul id="picker-list"></ul>
+    </dialog>
+
+    <dialog id="no-ar" aria-labelledby="no-ar-title">
+      <header>
+        <h2 id="no-ar-title">Ábrelo en tu teléfono</h2>
+        <button class="icon" data-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p id="no-ar-text"></p>
+      <div id="qr"></div>
+    </dialog>
+  </body>
+</html>

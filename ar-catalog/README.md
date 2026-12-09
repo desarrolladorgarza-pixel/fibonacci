@@ -1,0 +1,84 @@
+# Catálogo AR de autopartes
+
+Web app (sin build, HTML + JS estático) que toma una pieza de un catálogo web y
+la muestra en **realidad aumentada**: modelo 3D a escala real con puntos de
+detalle, vista explosionada y fichas de **descripción, características técnicas
+y aplicaciones de vehículos** extraídas de la misma ficha del catálogo.
+
+Ejemplo incluido: [marcha Nippondenso PLGR 51012C](https://www.ciosa.com/productos/detalle/51012C).
+
+## Qué hace
+
+| Modo | Qué se ve | Dónde funciona |
+| --- | --- | --- |
+| **Modelo 3D** | Pieza en 3D orbitable, 6 puntos de detalle (cada uno con su foto real y su dato del catálogo), vista explosionada, fichas 3D | Cualquier navegador con WebGL |
+| **Ver en mi espacio** | La pieza a tamaño real sobre el piso o la mesa, con el tríptico de fichas detrás | Android (Chrome, ARCore) e iPhone/iPad (Safari, Quick Look) |
+| **Foto real** | La foto del catálogo, recortada, sobre la imagen de la cámara; se arrastra, escala y gira | Cualquier teléfono con cámara |
+
+Las fichas existen dos veces a propósito: como HTML (se quedan en pantalla
+durante la AR dentro de la página, WebXR) y **dentro del modelo 3D**, porque los
+visores nativos de Android (Scene Viewer) y iOS (Quick Look) no muestran la
+página, solo el modelo.
+
+## Límite honesto
+
+El catálogo publica **fotos, no modelos 3D**, y seis fotos sobre fondo blanco no
+alcanzan para una fotogrametría. El modelo de la marcha es **paramétrico**
+(`models/starter-plgr.js`): se construyó con las proporciones de las fotos y los
+datos de la ficha (por ejemplo, el piñón lleva los 10 dientes del catálogo), pero
+sus medidas son aproximadas. Por eso existe el modo *Foto real*, que usa la
+imagen exacta del catálogo, y por eso cada punto de detalle enseña la foto real.
+
+Una pieza sin generador de modelo (ejemplo: la bomba `55418C`) funciona solo en
+modo *Foto real*, con sus fichas completas.
+
+## Uso
+
+```bash
+npm install                 # solo para las herramientas (three, model-viewer)
+npm run serve               # http://localhost:8080
+```
+
+La cámara y la AR exigen **HTTPS** (o `localhost`). Para probar en el teléfono,
+publica la carpeta `ar-catalog/` tal cual en cualquier hosting estático con
+HTTPS (GitHub Pages, Cloudflare Pages, Netlify, S3 + CloudFront…).
+
+## Agregar una pieza del catálogo
+
+```bash
+# 1. Ficha, especificaciones, aplicaciones y fotos
+NODE_USE_ENV_PROXY=1 node tools/extract.mjs https://www.ciosa.com/productos/detalle/<CODIGO>
+# 2. Fotos recortadas para el modo «foto real» (requiere Pillow)
+python3 tools/cutout.py <CODIGO>
+# 3. (opcional) Modelo 3D, si hay un generador para ese tipo de pieza
+node tools/build-model.mjs <CODIGO> starter-plgr
+```
+
+- `tools/extract.mjs` lee la ficha embebida en la página (`let npc = {…}`), la
+  tabla de especificaciones y el endpoint `productos/getApp` (aplicaciones), y
+  descarga las fotos de `img.ciosa.com`. La extracción se hace en el servidor o
+  en tu máquina, no en el navegador: el catálogo no envía cabeceras CORS.
+- `tools/build-model.mjs` corre el generador dentro de Chromium (Playwright)
+  para tener canvas real, dibuja las fichas con los datos del producto y exporta
+  `model.glb` (con animación «Explosionado») y `model-ar.glb` (sin animación,
+  para Scene Viewer).
+
+## Estructura
+
+```
+index.html · app.js · styles.css    la app
+vendor/                             model-viewer 4.4 y qrcode-generator (MIT/Apache-2.0)
+models/starter-plgr.js              generador paramétrico de la marcha
+models/info-cards.js                fichas 3D (descripción, características, aplicaciones)
+catalog/index.json                  piezas disponibles
+catalog/<codigo>/product.json       datos extraídos + modelo + puntos de detalle
+catalog/<codigo>/photos|cutouts     fotos del catálogo y sus recortes
+tools/                              extractor, recortes, generador de GLB, servidor de desarrollo
+```
+
+## Siguiente paso natural
+
+Sustituir el modelo paramétrico por uno fiel: CAD del fabricante, escaneo
+(fotogrametría con 40–80 fotos por pieza) o un servicio de imagen-a-3D
+alimentado con las fotos del catálogo. La app no cambia: basta dejar el `.glb`
+en `catalog/<codigo>/` y apuntarlo en `product.json`.

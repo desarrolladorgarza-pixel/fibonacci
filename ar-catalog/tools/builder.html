@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>builder</title>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+  // Corre dentro de Chromium (tools/build-model.mjs): aquí hay canvas de verdad
+  // para dibujar las fichas y exportar texturas, cosa que en Node no existe.
+  import * as THREE from 'three';
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+  import { buildCards } from '/models/info-cards.js';
+
+  const toBase64 = (buffer) => {
+    const bytes = new Uint8Array(buffer);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+
+  window.buildModel = async (product, generator) => {
+    const { build } = await import(`/models/${generator}.js`);
+    const model = build(THREE, product);
+    const scene = new THREE.Scene();
+    scene.add(model.root);
+    const bounds = new THREE.Box3().setFromObject(model.root);
+    scene.add(buildCards(THREE, product, bounds));
+    scene.updateMatrixWorld(true);
+    const round = (v) => Math.round(v * 1000) / 1000;
+    const whole = new THREE.Box3().setFromObject(scene);
+
+    // Vista explosionada como animación: el visor la recorre con un deslizador.
+    const tracks = model.parts
+      .filter((p) => p.userData.explode.some((v) => v !== 0))
+      .map((p) => {
+        const from = p.position.toArray();
+        const to = from.map((v, i) => v + p.userData.explode[i]);
+        return new THREE.VectorKeyframeTrack(`${p.uuid}.position`, [0, 1], [...from, ...to]);
+      });
+    const clip = new THREE.AnimationClip('Explosionado', 1, tracks);
+    model.parts.forEach((p) => delete p.userData.explode);
+
+    const exporter = new GLTFExporter();
+    const animated = await exporter.parseAsync(scene, { binary: true, animations: [clip] });
+    // Copia sin animación para Scene Viewer (Android), que la reproduciría en bucle.
+    const still = await exporter.parseAsync(scene, { binary: true });
+    return {
+      animated: toBase64(animated),
+      still: toBase64(still),
+      hotspots: model.hotspots,
+      dimensionsMm: model.dimensionsMm,
+      center: bounds.getCenter(new THREE.Vector3()).toArray().map(round),
+      sceneCenter: whole.getCenter(new THREE.Vector3()).toArray().map(round),
+      sceneSize: whole.getSize(new THREE.Vector3()).toArray().map(round),
+    };
+  };
+  window.ready = true;
+</script>

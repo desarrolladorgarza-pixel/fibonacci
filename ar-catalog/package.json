@@ -1,0 +1,18 @@
+{
+  "name": "ar-catalog",
+  "private": true,
+  "type": "module",
+  "description": "Catálogo de autopartes en realidad aumentada (web, sin build)",
+  "scripts": {
+    "extract": "node tools/extract.mjs",
+    "model": "node tools/build-model.mjs",
+    "cutouts": "python3 tools/cutout.py",
+    "vendor": "node tools/vendor.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "@google/model-viewer": "4.4.0",
+    "qrcode-generator": "^1.4.4",
+    "three": "^0.183.0"
+  }
+}
