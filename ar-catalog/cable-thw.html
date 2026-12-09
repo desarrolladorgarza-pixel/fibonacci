@@ -170,7 +170,7 @@
         background: rgb(255 255 255 / 0.16);
         border-color: rgb(255 255 255 / 0.5);
       }
-      #auto {
+      .pill {
         min-height: 40px;
         padding: 0 14px;
         border-radius: 999px;
@@ -179,6 +179,10 @@
         font-size: 13px;
         font-weight: 600;
         white-space: nowrap;
+      }
+      .pill.strong {
+        border-color: var(--copper);
+        color: var(--copper);
       }
       #auto[aria-pressed='true'] {
         background: var(--copper);
@@ -280,7 +284,7 @@
 
     <header class="glass">
       <h1>Cable THW-LS / THHW-LS · 12 AWG</h1>
-      <p>Arrastra para orbitar · rueda o deslizador para pelar el cable</p>
+      <p>Arrastra para orbitar · rueda o deslizador para desarmar y armar</p>
     </header>
 
     <section id="panel" class="glass" aria-label="Controles">
@@ -295,7 +299,8 @@
           <button data-color="blanco" style="--c: #ecebe6" aria-pressed="false"><i></i>Blanco</button>
           <button data-color="verde" style="--c: #0f8a3c" aria-pressed="false"><i></i>Verde</button>
         </div>
-        <button id="auto" aria-pressed="false">Vista auto</button>
+        <button id="toggle" class="pill strong">Explotar</button>
+        <button id="auto" class="pill" aria-pressed="false">Vista auto</button>
       </div>
     </section>
 
@@ -311,19 +316,21 @@
       // ---------------------------------------------------------------- medidas
       // Proporciones de un 12 AWG de 7 hilos (conductor ≈ 2.3 mm, forro ≈ 3.9 mm),
       // en unidades de escena. El cable corre sobre X; la punta pelada queda en +X.
-      const LENGTH = 9;
+      const LENGTH = 6;
       const HALF = LENGTH / 2;
       const STRAND_R = 0.12;
       const LAY_R = STRAND_R * 2; // los 6 hilos exteriores tocan al central
-      const PITCH = 5; // paso de la hélice
+      const PITCH = 4; // paso de la hélice
       const CORE_R = STRAND_R * 3;
       const MYLAR_R = CORE_R + 0.012;
       const PVC_IN = CORE_R + 0.03;
       const PVC_OUT = 0.62;
       const BEVEL = 0.035;
-      const FAN_LENGTH = 1.3; // tramo de la punta donde los hilos se abren
-      const PVC_TRAVEL = 3.2; // cuánto se retrae el forro al 100 %
-      const MYLAR_TRAVEL = 2.2; // la cinta se queda a medio camino: pelado telescópico
+      const FAN_LENGTH = 1.1; // tramo de la punta donde los hilos se abren
+      const PVC_TRAVEL = 8; // cuánto se aleja el forro al 100 %
+      const MYLAR_TRAVEL = 4; // la cinta se queda a medio camino: despiece telescópico
+      const CAGE_OPEN = 0.62; // cuánto se separan del centro los 6 hilos exteriores
+      const CORE_TRAVEL = 2; // cuánto sale el hilo central por la punta
       const PRINT_ANGLE = THREE.MathUtils.degToRad(24); // dónde va el marcaje, medido desde el frente
       const LEGEND = 'CABLE THW-LS / THHW-LS 75°C / 90°C  600V  CALIBRE 12 AWG  100% COBRE  NOM-063-SCFI';
       const COLORS = {
@@ -349,7 +356,7 @@
 
       // ---------------------------------------------------------------- escena
       const scene = new THREE.Scene();
-      scene.fog = new THREE.Fog(0x0b0f17, 16, 38);
+      scene.fog = new THREE.Fog(0x0b0f17, 26, 64);
 
       // Fondo de estudio: degradado radial pintado en un canvas.
       {
@@ -373,8 +380,8 @@
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
       // En pantallas verticales se mira más de punta: el escorzo ayuda a que quepa.
-      if (innerWidth < innerHeight) camera.position.set(9.4, 4.4, 9.2);
-      else camera.position.set(5.2, 3.4, 12.5);
+      if (innerWidth < innerHeight) camera.position.set(6.6, 3.1, 6.5);
+      else camera.position.set(3.7, 2.4, 8.9);
       let fit = 1;
 
       const controls = new OrbitControls(camera, canvas);
@@ -393,7 +400,7 @@
       key.shadow.mapSize.set(2048, 2048);
       key.shadow.radius = 6;
       key.shadow.bias = -0.0004;
-      Object.assign(key.shadow.camera, { left: -10, right: 8, top: 6, bottom: -6, near: 1, far: 30 });
+      Object.assign(key.shadow.camera, { left: -16, right: 9, top: 7, bottom: -7, near: 1, far: 36 });
       const rim = new THREE.DirectionalLight(0x6fa8ff, 2.2);
       rim.position.set(-6, 3.5, -7);
       const fill = new THREE.DirectionalLight(0xbfd4ff, 0.45);
@@ -434,21 +441,24 @@
 
       /** Hélice de un hilo exterior; `spread` (rad) lo abre en abanico hacia la punta. */
       class StrandCurve extends THREE.Curve {
-        constructor(phase, spread) {
+        constructor(phase, spread, expand) {
           super();
           this.phase = phase;
           this.spread = spread;
+          this.expand = expand;
         }
         getPoint(t, target = new THREE.Vector3()) {
           const x = -HALF + t * LENGTH;
           const s = Math.max(0, x - (HALF - FAN_LENGTH));
           // Arranca tangente al trenzado y termina con la pendiente pedida.
-          const radius = LAY_R + Math.tan(this.spread) * ((s * s) / (s + 0.35));
+          const radius = LAY_R + this.expand + Math.tan(this.spread) * ((s * s) / (s + 0.35));
           const angle = this.phase + (x / PITCH) * Math.PI * 2;
           return target.set(x, radius * Math.sin(angle), radius * Math.cos(angle));
         }
       }
 
+      const core = new THREE.Group(); // el hilo central sale por la punta
+      copper.add(core);
       const cutFace = new THREE.CircleGeometry(STRAND_R * 0.985, 20);
       const strands = [];
       for (let i = 0; i < 7; i++) {
@@ -458,7 +468,7 @@
         // Caras del corte en ambos extremos (un tubo no trae tapas).
         const tip = new THREE.Mesh(cutFace, material);
         const tail = new THREE.Mesh(cutFace, material);
-        copper.add(mesh, tip, tail);
+        (i ? copper : core).add(mesh, tip, tail);
         strands.push({
           mesh,
           tip,
@@ -468,17 +478,20 @@
           // Entre 5° y 8° según el hilo: el abanico no queda perfectamente regular.
           maxSpread: THREE.MathUtils.degToRad(5 + ((i * 2) % 6) * 0.6),
           spread: -1,
+          expand: -1,
+          curve: null,
         });
       }
 
       const tangent = new THREE.Vector3();
       const forward = new THREE.Vector3(0, 0, 1);
-      function shapeStrand(strand, spread) {
-        if (Math.abs(spread - strand.spread) < 1e-4) return;
+      function shapeStrand(strand, spread, expand) {
+        if (Math.abs(spread - strand.spread) < 1e-4 && Math.abs(expand - strand.expand) < 1e-4) return;
         strand.spread = spread;
-        const curve = strand.outer
-          ? new StrandCurve(strand.phase, spread)
-          : new THREE.LineCurve3(new THREE.Vector3(-HALF, 0, 0), new THREE.Vector3(HALF, 0, 0));
+        strand.expand = expand;
+        const curve = (strand.curve = strand.outer
+          ? new StrandCurve(strand.phase, spread, expand)
+          : new THREE.LineCurve3(new THREE.Vector3(-HALF, 0, 0), new THREE.Vector3(HALF, 0, 0)));
         strand.mesh.geometry.dispose();
         strand.mesh.geometry = new THREE.TubeGeometry(curve, strand.outer ? 220 : 2, STRAND_R * 0.985, 14, false);
         for (const [cap, t, sign] of [
@@ -632,22 +645,26 @@
           rise: -118,
           slot: [1, 0], // en pantalla angosta: [derecha, abajo]
           // Cara del corte del hilo central.
-          anchor: () => copper.localToWorld(new THREE.Vector3(HALF, 0, 0)),
+          anchor: () => core.localToWorld(new THREE.Vector3(HALF, 0, 0)),
         },
         {
           title: 'Cableado Concéntrico Clase B',
           detail: '7 hilos',
           rise: 78,
           slot: [1, 1], // en pantalla angosta: [derecha, abajo]
-          // Sobre el trenzado desnudo, a medio camino de lo que deja libre la cinta.
-          anchor: (p) => copper.localToWorld(new THREE.Vector3(HALF - 0.75 * MYLAR_TRAVEL * p, -CORE_R * 0.7, CORE_R * 0.7)),
+          // Sobre uno de los hilos exteriores, en el tramo que la cinta ya dejó libre.
+          anchor: () => {
+            const point = strands[2].curve.getPoint(0.86);
+            point.y -= STRAND_R * 0.7;
+            return copper.localToWorld(point);
+          },
         },
         {
           title: 'Aislamiento de PVC Antiflama',
           detail: 'THW-LS, 75°C húmedo / 90°C seco',
           rise: -64,
           slot: [0, 0], // en pantalla angosta: [derecha, abajo]
-          anchor: () => pvc.localToWorld(new THREE.Vector3(-1.6, PVC_OUT, 0)),
+          anchor: () => pvc.localToWorld(new THREE.Vector3(-1, PVC_OUT, 0)),
         },
         {
           title: 'Marcaje Normativo Indeleble',
@@ -720,14 +737,23 @@
       let progress = 0; // lo que se dibuja: persigue a `target` con amortiguación
       let auto = false;
       let autoPhase = 0;
+      let goal = null; // destino de «Explotar» / «Armar»: el deslizador viaja solo hasta ahí
+      const toggle = document.getElementById('toggle');
 
       const showTarget = () => {
         slider.value = target;
         slider.style.setProperty('--fill', `${target * 100}%`);
         pct.textContent = `${Math.round(target * 100)}%`;
+        toggle.textContent = (goal ?? target) > 0.5 ? 'Armar' : 'Explotar';
       };
+      toggle.addEventListener('click', () => {
+        if (auto) setAuto(false);
+        goal = (goal ?? target) > 0.5 ? 0 : 1;
+        showTarget();
+      });
       function setAuto(on) {
         auto = on;
+        if (on) goal = null;
         controls.autoRotate = on;
         autoButton.setAttribute('aria-pressed', String(on));
         // La vista automática retoma desde donde está el deslizador.
@@ -735,6 +761,7 @@
       }
       slider.addEventListener('input', () => {
         if (auto) setAuto(false);
+        goal = null;
         target = Number(slider.value);
         showTarget();
       });
@@ -747,6 +774,7 @@
           e.preventDefault();
           e.stopPropagation();
           if (auto) setAuto(false);
+          goal = null;
           target = THREE.MathUtils.clamp(target + e.deltaY * (e.deltaMode ? 0.03 : 0.0009), 0, 1);
           showTarget();
         },
@@ -764,9 +792,9 @@
         camera.updateProjectionMatrix();
         // En vertical el cable no cabe a lo ancho: la cámara se aleja y la niebla con ella.
         fit = THREE.MathUtils.clamp(1.15 / camera.aspect, 1, 2.5);
-        scene.fog.near = 16 * fit;
-        scene.fog.far = 38 * fit;
-        controls.maxDistance = 30 * fit;
+        scene.fog.near = 26 * fit;
+        scene.fog.far = 64 * fit;
+        controls.maxDistance = 50 * fit;
         leaders.setAttribute('viewBox', `0 0 ${w} ${h}`);
       }
       addEventListener('resize', resize);
@@ -784,8 +812,14 @@
         const time = clock.elapsedTime;
 
         if (auto) {
-          autoPhase += dt * 0.55;
+          autoPhase += dt * 0.42;
           target = 0.5 - 0.5 * Math.cos(autoPhase);
+          showTarget();
+        } else if (goal !== null) {
+          // Recorrido completo en unos 4 s: da tiempo a ver salir cada componente.
+          const step = dt / 4;
+          target = Math.abs(goal - target) <= step ? goal : target + Math.sign(goal - target) * step;
+          if (target === goal) goal = null;
           showTarget();
         }
         // Amortiguación exponencial: mismo tacto a 30 que a 120 cuadros por segundo.
@@ -793,14 +827,21 @@
         if (Math.abs(target - progress) < 1e-4) progress = target;
         const p = progress;
 
-        // Pelado telescópico: el forro se va lejos, la cinta se queda a medio camino.
-        pvc.position.x = -PVC_TRAVEL * p;
-        pvc.scale.y = pvc.scale.z = 1 + 0.07 * p;
-        mylar.position.x = -MYLAR_TRAVEL * p;
-        mylar.scale.y = mylar.scale.z = 1 + 0.03 * p;
-        // Los hilos solo pueden abrirse cuando la cinta ya liberó la punta.
-        const open = smooth(p, 0.55, 1);
-        for (const strand of strands) shapeStrand(strand, strand.outer ? strand.maxSpread * open : 0);
+        // Despiece por etapas, de afuera hacia adentro: primero sale el forro, luego
+        // la cinta, después se abren los hilos uno por uno y al final sale el central.
+        // Al armar, el mismo recorrido se ve al revés.
+        const stage = (from, to) => smooth(p, from, to);
+        pvc.position.x = -PVC_TRAVEL * stage(0, 0.48);
+        pvc.scale.y = pvc.scale.z = 1 + 0.07 * stage(0, 0.2);
+        mylar.position.x = -MYLAR_TRAVEL * stage(0.16, 0.6);
+        mylar.scale.y = mylar.scale.z = 1 + 0.04 * stage(0.16, 0.3);
+        strands.forEach((strand, i) => {
+          if (!strand.outer) return;
+          const start = 0.4 + (i - 1) * 0.055; // cada hilo arranca un poco después del anterior
+          shapeStrand(strand, strand.maxSpread * stage(0.55, 1), CAGE_OPEN * stage(start, start + 0.32));
+        });
+        shapeStrand(strands[0], 0, 0);
+        core.position.x = CORE_TRAVEL * stage(0.72, 1);
 
         // Reposo: balanceo lento sobre su eje, para que el metal nunca se vea quieto.
         if (!calm.matches) {
@@ -808,8 +849,11 @@
           cable.position.y = Math.sin(time * 0.6) * 0.03;
         }
 
-        const shift = -PVC_TRAVEL * 0.42 * p;
-        const zoom = (1 + 0.2 * p) * fit;
+        // El encuadre sigue a lo que ocupa el despiece en cada momento.
+        const left = -HALF + pvc.position.x;
+        const right = HALF + core.position.x;
+        const shift = (left + right) / 2;
+        const zoom = (1 + 0.75 * ((right - left) / LENGTH - 1)) * fit;
         offset.subVectors(camera.position, controls.target).multiplyScalar(zoom / framing.zoom);
         controls.target.x += shift - framing.shift;
         camera.position.copy(controls.target).add(offset);
