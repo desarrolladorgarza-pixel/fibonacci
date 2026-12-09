@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cable THW-LS / THHW-LS · Vista explotada</title>
+    <meta
+      name="claude:search"
+      content="Vista explotada interactiva en 3D de un cable eléctrico de cobre THW-LS / THHW-LS calibre 12 AWG. Un deslizador o la rueda del ratón retrae el aislamiento de PVC y deja ver los 7 hilos de cobre trenzados, con etiquetas técnicas tipo CAD. Permite cambiar el color del forro y activar una vista automática. Fondo oscuro de estudio."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <style>
+      :root {
+        --ink: #eef2f7;
+        --muted: #9aa8bb;
+        --glass: rgb(22 30 46 / 0.55);
+        --line: rgb(255 255 255 / 0.14);
+        --copper: #e58a45;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: var(--ink);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(120% 100% at 50% 40%, #161e2e 0%, #0b0f17 75%);
+      }
+      canvas#stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      .glass {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        backdrop-filter: blur(18px) saturate(1.3);
+        -webkit-backdrop-filter: blur(18px) saturate(1.3);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+      }
+      header {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        padding: 12px 16px;
+        max-width: calc(100vw - 32px);
+        pointer-events: none;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      header p {
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      #panel {
+        position: fixed;
+        left: 50%;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: min(560px, calc(100vw - 24px));
+        padding: 14px 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      label.explode {
+        display: grid;
+        gap: 6px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      label.explode span {
+        display: flex;
+        justify-content: space-between;
+      }
+      label.explode output {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      input[type='range'] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 28px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      input[type='range']::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--copper) var(--fill, 0%), rgb(255 255 255 / 0.18) var(--fill, 0%));
+      }
+      input[type='range']::-moz-range-track {
+        height: 4px;
+        border-radius: 4px;
+        background: rgb(255 255 255 / 0.18);
+      }
+      input[type='range']::-moz-range-progress {
+        height: 4px;
+        border-radius: 4px;
+        background: var(--copper);
+      }
+      input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        margin-top: -8px;
+        border-radius: 50%;
+        background: #fff;
+        border: 0;
+        box-shadow: 0 2px 10px rgb(0 0 0 / 0.5), 0 0 0 4px rgb(229 138 69 / 0.28);
+      }
+      input[type='range']::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        border: 0;
+        box-shadow: 0 2px 10px rgb(0 0 0 / 0.5), 0 0 0 4px rgb(229 138 69 / 0.28);
+      }
+      .swatches {
+        display: flex;
+        gap: 6px;
+        flex: 1 1 auto;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .swatches button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 11px 0 9px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgb(255 255 255 / 0.05);
+        font-size: 13px;
+      }
+      .swatches button i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+      }
+      .swatches button[aria-pressed='true'] {
+        background: rgb(255 255 255 / 0.16);
+        border-color: rgb(255 255 255 / 0.5);
+      }
+      #auto {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgb(255 255 255 / 0.05);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #auto[aria-pressed='true'] {
+        background: var(--copper);
+        border-color: transparent;
+        color: #1c0f04;
+      }
+      :focus-visible {
+        outline: 2px solid var(--copper);
+        outline-offset: 2px;
+      }
+      /* ---- señaladores tipo CAD ---- */
+      #leaders {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #leaders polyline {
+        fill: none;
+        stroke: rgb(238 242 247 / 0.75);
+        stroke-width: 1;
+      }
+      #leaders circle {
+        fill: #0b0f17;
+        stroke: var(--copper);
+        stroke-width: 1.5;
+      }
+      .callout {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: max-content;
+        max-width: min(230px, 44vw);
+        padding: 2px 0 4px;
+        border-bottom: 1px solid rgb(238 242 247 / 0.75);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .callout b {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      .callout small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+      .callout em {
+        font-style: normal;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        color: var(--copper);
+        font-variant-numeric: tabular-nums;
+      }
+      #error {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      @media (max-width: 520px) {
+        header {
+          top: 10px;
+          left: 10px;
+          padding: 9px 12px;
+        }
+        .swatches button {
+          padding: 0 9px 0 7px;
+          font-size: 12px;
+        }
+        .callout b {
+          font-size: 11.5px;
+        }
+        .callout small {
+          font-size: 10px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="Vista 3D de un cable THW-LS con el aislamiento retraíble"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+
+    <header class="glass">
+      <h1>Cable THW-LS / THHW-LS · 12 AWG</h1>
+      <p>Arrastra para orbitar · rueda o deslizador para pelar el cable</p>
+    </header>
+
+    <section id="panel" class="glass" aria-label="Controles">
+      <label class="explode">
+        <span>Vista explotada <output id="pct">0%</output></span>
+        <input id="explode" type="range" min="0" max="1" step="0.001" value="0" />
+      </label>
+      <div class="row">
+        <div class="swatches" role="group" aria-label="Color del aislamiento">
+          <button data-color="rojo" style="--c: #d2161b" aria-pressed="true"><i></i>Rojo</button>
+          <button data-color="negro" style="--c: #17181a" aria-pressed="false"><i></i>Negro</button>
+          <button data-color="blanco" style="--c: #ecebe6" aria-pressed="false"><i></i>Blanco</button>
+          <button data-color="verde" style="--c: #0f8a3c" aria-pressed="false"><i></i>Verde</button>
+        </div>
+        <button id="auto" aria-pressed="false">Vista auto</button>
+      </div>
+    </section>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+      // ---------------------------------------------------------------- medidas
+      // Proporciones de un 12 AWG de 7 hilos (conductor ≈ 2.3 mm, forro ≈ 3.9 mm),
+      // en unidades de escena. El cable corre sobre X; la punta pelada queda en +X.
+      const LENGTH = 9;
+      const HALF = LENGTH / 2;
+      const STRAND_R = 0.12;
+      const LAY_R = STRAND_R * 2; // los 6 hilos exteriores tocan al central
+      const PITCH = 5; // paso de la hélice
+      const CORE_R = STRAND_R * 3;
+      const MYLAR_R = CORE_R + 0.012;
+      const PVC_IN = CORE_R + 0.03;
+      const PVC_OUT = 0.62;
+      const BEVEL = 0.035;
+      const FAN_LENGTH = 1.3; // tramo de la punta donde los hilos se abren
+      const PVC_TRAVEL = 3.2; // cuánto se retrae el forro al 100 %
+      const MYLAR_TRAVEL = 2.2; // la cinta se queda a medio camino: pelado telescópico
+      const PRINT_ANGLE = THREE.MathUtils.degToRad(24); // dónde va el marcaje, medido desde el frente
+      const LEGEND = 'CABLE THW-LS / THHW-LS 75°C / 90°C  600V  CALIBRE 12 AWG  100% COBRE  NOM-063-SCFI';
+      const COLORS = {
+        rojo: { pvc: '#c9151a', ink: '#ffffff' },
+        negro: { pvc: '#18191b', ink: '#e9e9e9' },
+        blanco: { pvc: '#cfcdc4', ink: '#141416' },
+        verde: { pvc: '#0d7f37', ink: '#ffffff' },
+      };
+
+      const canvas = document.getElementById('stage');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      } catch {
+        document.body.insertAdjacentHTML('beforeend', '<p id="error">Este navegador no tiene WebGL disponible, así que la vista 3D no se puede mostrar.</p>');
+        throw new Error('WebGL no disponible');
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 0.92;
+
+      // ---------------------------------------------------------------- escena
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x0b0f17, 16, 38);
+
+      // Fondo de estudio: degradado radial pintado en un canvas.
+      {
+        const c = document.createElement('canvas');
+        c.width = c.height = 512;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(256, 215, 20, 256, 256, 380);
+        grad.addColorStop(0, '#161e2e');
+        grad.addColorStop(1, '#0b0f17');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 512, 512);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        scene.background = tex;
+      }
+
+      // Reflejos reales en el cobre y el PVC.
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.7;
+
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
+      // En pantallas verticales se mira más de punta: el escorzo ayuda a que quepa.
+      if (innerWidth < innerHeight) camera.position.set(9.4, 4.4, 9.2);
+      else camera.position.set(5.2, 3.4, 12.5);
+      let fit = 1;
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 3;
+      controls.maxDistance = 30;
+      controls.maxPolarAngle = Math.PI * 0.52;
+      controls.autoRotateSpeed = 0.9;
+      controls.target.set(0, 0, 0);
+
+      // Tres puntos: principal cálida, contra azulada que perfila el metal, relleno suave.
+      const key = new THREE.DirectionalLight(0xffe2c4, 2.1);
+      key.position.set(5, 8, 6);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.radius = 6;
+      key.shadow.bias = -0.0004;
+      Object.assign(key.shadow.camera, { left: -10, right: 8, top: 6, bottom: -6, near: 1, far: 30 });
+      const rim = new THREE.DirectionalLight(0x6fa8ff, 2.2);
+      rim.position.set(-6, 3.5, -7);
+      const fill = new THREE.DirectionalLight(0xbfd4ff, 0.45);
+      fill.position.set(-4, 2, 8);
+      scene.add(key, rim, fill);
+
+      // Piso: solo recibe la sombra, con una cuadrícula técnica tenue encima.
+      const FLOOR_Y = -1.25;
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.42 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = FLOOR_Y;
+      floor.receiveShadow = true;
+      const grid = new THREE.GridHelper(60, 120, 0x3b5075, 0x24324b);
+      grid.position.y = FLOOR_Y + 0.001;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.38;
+      scene.add(floor, grid);
+
+      // ---------------------------------------------------------------- cable
+      const cable = new THREE.Group(); // todo el cable: recibe el balanceo en reposo
+      const copper = new THREE.Group();
+      const mylar = new THREE.Group();
+      const pvc = new THREE.Group();
+      cable.add(copper, mylar, pvc);
+      scene.add(cable);
+
+      // -- conductor: 1 hilo recto + 6 en hélice ---------------------------------
+      const copperMaterial = (i) => {
+        // Cada hebra con un brillo apenas distinto, para que se lean por separado.
+        const shade = new THREE.Color('#d97736').offsetHSL(0, 0, (((i * 37) % 7) - 3) * 0.012);
+        return new THREE.MeshStandardMaterial({
+          color: shade,
+          metalness: 0.92,
+          roughness: 0.22 + ((i * 53) % 5) * 0.022,
+          envMapIntensity: 1.15,
+        });
+      };
+
+      /** Hélice de un hilo exterior; `spread` (rad) lo abre en abanico hacia la punta. */
+      class StrandCurve extends THREE.Curve {
+        constructor(phase, spread) {
+          super();
+          this.phase = phase;
+          this.spread = spread;
+        }
+        getPoint(t, target = new THREE.Vector3()) {
+          const x = -HALF + t * LENGTH;
+          const s = Math.max(0, x - (HALF - FAN_LENGTH));
+          // Arranca tangente al trenzado y termina con la pendiente pedida.
+          const radius = LAY_R + Math.tan(this.spread) * ((s * s) / (s + 0.35));
+          const angle = this.phase + (x / PITCH) * Math.PI * 2;
+          return target.set(x, radius * Math.sin(angle), radius * Math.cos(angle));
+        }
+      }
+
+      const cutFace = new THREE.CircleGeometry(STRAND_R * 0.985, 20);
+      const strands = [];
+      for (let i = 0; i < 7; i++) {
+        const material = copperMaterial(i);
+        const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+        mesh.castShadow = mesh.receiveShadow = true;
+        // Caras del corte en ambos extremos (un tubo no trae tapas).
+        const tip = new THREE.Mesh(cutFace, material);
+        const tail = new THREE.Mesh(cutFace, material);
+        copper.add(mesh, tip, tail);
+        strands.push({
+          mesh,
+          tip,
+          tail,
+          outer: i > 0,
+          phase: ((i - 1) / 6) * Math.PI * 2,
+          // Entre 5° y 8° según el hilo: el abanico no queda perfectamente regular.
+          maxSpread: THREE.MathUtils.degToRad(5 + ((i * 2) % 6) * 0.6),
+          spread: -1,
+        });
+      }
+
+      const tangent = new THREE.Vector3();
+      const forward = new THREE.Vector3(0, 0, 1);
+      function shapeStrand(strand, spread) {
+        if (Math.abs(spread - strand.spread) < 1e-4) return;
+        strand.spread = spread;
+        const curve = strand.outer
+          ? new StrandCurve(strand.phase, spread)
+          : new THREE.LineCurve3(new THREE.Vector3(-HALF, 0, 0), new THREE.Vector3(HALF, 0, 0));
+        strand.mesh.geometry.dispose();
+        strand.mesh.geometry = new THREE.TubeGeometry(curve, strand.outer ? 220 : 2, STRAND_R * 0.985, 14, false);
+        for (const [cap, t, sign] of [
+          [strand.tip, 1, 1],
+          [strand.tail, 0, -1],
+        ]) {
+          curve.getPoint(t, cap.position);
+          curve.getTangent(t, tangent).multiplyScalar(sign);
+          cap.quaternion.setFromUnitVectors(forward, tangent);
+        }
+      }
+
+      // -- cinta separadora (Mylar) ----------------------------------------------
+      {
+        const geometry = new THREE.CylinderGeometry(MYLAR_R, MYLAR_R, LENGTH - 0.02, 48, 1, true);
+        geometry.rotateZ(-Math.PI / 2);
+        const film = new THREE.Mesh(
+          geometry,
+          new THREE.MeshPhysicalMaterial({
+            color: 0xcfe6ff,
+            transparent: true,
+            opacity: 0.2,
+            roughness: 0.06,
+            metalness: 0,
+            clearcoat: 1,
+            clearcoatRoughness: 0.05,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          }),
+        );
+        film.renderOrder = 2;
+        mylar.add(film);
+      }
+
+      // -- aislamiento de PVC ------------------------------------------------------
+      // El marcaje se pinta en un canvas y se envuelve sobre la pared exterior:
+      // u corre a lo largo del cable, v alrededor de él.
+      const legendCanvas = document.createElement('canvas');
+      legendCanvas.width = 4096;
+      legendCanvas.height = 1024;
+      const legendTexture = new THREE.CanvasTexture(legendCanvas);
+      legendTexture.colorSpace = THREE.SRGBColorSpace;
+      legendTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      legendTexture.wrapT = THREE.RepeatWrapping;
+
+      function paintLegend({ pvc: fillColor, ink }) {
+        const g = legendCanvas.getContext('2d');
+        const { width: W, height: H } = legendCanvas;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.fillStyle = fillColor;
+        g.fillRect(0, 0, W, H);
+        // Un píxel no es cuadrado sobre el cable: se compensa para no deformar la letra.
+        const stretch = ((Math.PI * 2 * PVC_OUT) / H) / (LENGTH / W);
+        g.scale(stretch, 1);
+        g.textBaseline = 'middle';
+        g.textAlign = 'center';
+        g.fillStyle = ink;
+        let size = 46;
+        const font = () => (g.font = `600 ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`);
+        font();
+        while (g.measureText(LEGEND).width > (W / stretch) * 0.9 && size > 12) {
+          size -= 1;
+          font();
+        }
+        g.globalAlpha = 0.92;
+        // Una línea al frente y otra detrás, para que se lea desde ambos lados.
+        for (const angle of [PRINT_ANGLE, PRINT_ANGLE + Math.PI]) {
+          const v = (angle / (Math.PI * 2)) % 1;
+          g.fillText(LEGEND, W / stretch / 2, (1 - v) * H);
+        }
+        g.globalAlpha = 1;
+        legendTexture.needsUpdate = true;
+      }
+
+      /** Pared exterior del forro con UV a lo largo (u) y alrededor (v). */
+      function sleeveGeometry(radius, x0, x1, around = 96, along = 8) {
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const index = [];
+        for (let i = 0; i <= along; i++) {
+          const x = THREE.MathUtils.lerp(x0, x1, i / along);
+          for (let j = 0; j <= around; j++) {
+            const a = (j / around) * Math.PI * 2;
+            positions.push(x, radius * Math.sin(a), radius * Math.cos(a));
+            normals.push(0, Math.sin(a), Math.cos(a));
+            uvs.push((x + HALF) / LENGTH, j / around);
+          }
+        }
+        const row = around + 1;
+        for (let i = 0; i < along; i++)
+          for (let j = 0; j < around; j++) {
+            const a = i * row + j;
+            index.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
+          }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geometry.setIndex(index);
+        return geometry;
+      }
+
+      const pvcLook = { roughness: 0.36, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.28 };
+      const skinMaterial = new THREE.MeshPhysicalMaterial({ map: legendTexture, ...pvcLook });
+      const bodyMaterial = new THREE.MeshPhysicalMaterial({ ...pvcLook, side: THREE.DoubleSide });
+      {
+        const skin = new THREE.Mesh(sleeveGeometry(PVC_OUT, -HALF + BEVEL, HALF - BEVEL), skinMaterial);
+        // Cortes biselados y pared interior: un solo perfil de revolución.
+        const profile = [
+          [PVC_OUT, HALF - BEVEL],
+          [PVC_OUT - BEVEL, HALF],
+          [PVC_IN + BEVEL, HALF],
+          [PVC_IN, HALF - BEVEL],
+          [PVC_IN, -HALF + BEVEL],
+          [PVC_IN + BEVEL, -HALF],
+          [PVC_OUT - BEVEL, -HALF],
+          [PVC_OUT, -HALF + BEVEL],
+        ].map(([r, x]) => new THREE.Vector2(r, x));
+        const lathe = new THREE.LatheGeometry(profile, 96);
+        lathe.rotateZ(-Math.PI / 2);
+        const body = new THREE.Mesh(lathe, bodyMaterial);
+        for (const mesh of [skin, body]) mesh.castShadow = mesh.receiveShadow = true;
+        pvc.add(skin, body);
+      }
+
+      function setColor(name) {
+        const color = COLORS[name];
+        paintLegend(color);
+        bodyMaterial.color.set(color.pvc);
+        document.querySelectorAll('.swatches button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === name)));
+      }
+      document.querySelectorAll('.swatches button').forEach((b) => b.addEventListener('click', () => setColor(b.dataset.color)));
+      setColor('rojo');
+
+      // ---------------------------------------------------------------- postproceso
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.16, 0.5, 1.5);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+
+      // ---------------------------------------------------------------- señaladores
+      const smooth = THREE.MathUtils.smoothstep;
+      const leaders = document.getElementById('leaders');
+      const SVG = 'http://www.w3.org/2000/svg';
+      const callouts = [
+        {
+          title: 'Núcleo de Cobre Electrolítico',
+          detail: '99.9% pureza, temple suave',
+          rise: -118,
+          slot: [1, 0], // en pantalla angosta: [derecha, abajo]
+          // Cara del corte del hilo central.
+          anchor: () => copper.localToWorld(new THREE.Vector3(HALF, 0, 0)),
+        },
+        {
+          title: 'Cableado Concéntrico Clase B',
+          detail: '7 hilos',
+          rise: 78,
+          slot: [1, 1], // en pantalla angosta: [derecha, abajo]
+          // Sobre el trenzado desnudo, a medio camino de lo que deja libre la cinta.
+          anchor: (p) => copper.localToWorld(new THREE.Vector3(HALF - 0.75 * MYLAR_TRAVEL * p, -CORE_R * 0.7, CORE_R * 0.7)),
+        },
+        {
+          title: 'Aislamiento de PVC Antiflama',
+          detail: 'THW-LS, 75°C húmedo / 90°C seco',
+          rise: -64,
+          slot: [0, 0], // en pantalla angosta: [derecha, abajo]
+          anchor: () => pvc.localToWorld(new THREE.Vector3(-1.6, PVC_OUT, 0)),
+        },
+        {
+          title: 'Marcaje Normativo Indeleble',
+          detail: '600V',
+          rise: 128,
+          slot: [0, 1], // en pantalla angosta: [derecha, abajo]
+          anchor: () => pvc.localToWorld(new THREE.Vector3(0.4, PVC_OUT * Math.sin(PRINT_ANGLE), PVC_OUT * Math.cos(PRINT_ANGLE))),
+        },
+      ].map((c, i) => {
+        const label = document.createElement('div');
+        label.className = 'callout';
+        label.innerHTML = `<em>0${i + 1}</em><b>${c.title}</b><small>${c.detail}</small>`;
+        document.body.append(label);
+        const line = document.createElementNS(SVG, 'polyline');
+        const dot = document.createElementNS(SVG, 'circle');
+        dot.setAttribute('r', '3.5');
+        leaders.append(line, dot);
+        return { ...c, label, line, dot };
+      });
+
+      function placeCallouts(progress) {
+        const w = innerWidth;
+        const h = innerHeight;
+        const fade = smooth(progress, 0.25, 0.4);
+        const scale = Math.min(1, h / 760);
+        // Las etiquetas viven entre el título y el panel de controles.
+        const ceilingY = document.querySelector('header').getBoundingClientRect().bottom + 8;
+        const floorY = document.getElementById('panel').getBoundingClientRect().top - 12;
+        for (const c of callouts) {
+          const point = c.anchor(progress).project(camera);
+          const visible = fade > 0.001 && point.z < 1;
+          c.label.style.opacity = c.line.style.opacity = c.dot.style.opacity = visible ? fade : 0;
+          if (!visible) continue;
+          const ax = (point.x * 0.5 + 0.5) * w;
+          const ay = (-point.y * 0.5 + 0.5) * h;
+          const box = c.label.getBoundingClientRect();
+          let near, far, ey;
+          if (w < 640) {
+            // Pantalla angosta: cada etiqueta tiene su esquina fija (no brinca al orbitar).
+            const [right, bottom] = c.slot;
+            const left = right ? w - 10 - box.width : 10;
+            ey = bottom ? floorY - 4 : ceilingY + box.height + 4;
+            near = right ? left : left + box.width;
+            far = right ? left + box.width : left;
+          } else {
+            // La etiqueta se abre hacia el lado de la pantalla con más espacio.
+            const side = ax > w / 2 ? -1 : 1;
+            const rise = c.rise * scale;
+            near = ax + side * Math.abs(rise) * 0.55;
+            ey = Math.min(floorY, Math.max(ceilingY + box.height, ay + rise));
+            // El trazo horizontal subraya el texto; se recorta para no salirse de la pantalla.
+            far = near + side * box.width;
+            const overflow = side > 0 ? Math.max(0, far - (w - 10)) : Math.min(0, far - 10);
+            near -= overflow;
+            far -= overflow;
+          }
+          c.line.setAttribute('points', `${ax},${ay} ${near},${ey} ${far},${ey}`);
+          c.label.style.transform = `translate(${Math.min(near, far)}px, ${ey - box.height + 1}px)`;
+          c.dot.setAttribute('cx', ax);
+          c.dot.setAttribute('cy', ay);
+        }
+      }
+
+      // ---------------------------------------------------------------- interacción
+      const slider = document.getElementById('explode');
+      const pct = document.getElementById('pct');
+      const autoButton = document.getElementById('auto');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let target = 0; // lo que pide el usuario
+      let progress = 0; // lo que se dibuja: persigue a `target` con amortiguación
+      let auto = false;
+      let autoPhase = 0;
+
+      const showTarget = () => {
+        slider.value = target;
+        slider.style.setProperty('--fill', `${target * 100}%`);
+        pct.textContent = `${Math.round(target * 100)}%`;
+      };
+      function setAuto(on) {
+        auto = on;
+        controls.autoRotate = on;
+        autoButton.setAttribute('aria-pressed', String(on));
+        // La vista automática retoma desde donde está el deslizador.
+        if (on) autoPhase = Math.acos(1 - 2 * target);
+      }
+      slider.addEventListener('input', () => {
+        if (auto) setAuto(false);
+        target = Number(slider.value);
+        showTarget();
+      });
+      autoButton.addEventListener('click', () => setAuto(!auto));
+      // La rueda pela el cable; con Ctrl (o el gesto de pellizco) se conserva el zoom.
+      addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || e.target.closest('#panel')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (auto) setAuto(false);
+          target = THREE.MathUtils.clamp(target + e.deltaY * (e.deltaMode ? 0.03 : 0.0009), 0, 1);
+          showTarget();
+        },
+        { passive: false, capture: true },
+      );
+      showTarget();
+
+      function resize() {
+        const w = innerWidth;
+        const h = innerHeight;
+        renderer.setSize(w, h, false);
+        composer.setPixelRatio(renderer.getPixelRatio());
+        composer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        // En vertical el cable no cabe a lo ancho: la cámara se aleja y la niebla con ella.
+        fit = THREE.MathUtils.clamp(1.15 / camera.aspect, 1, 2.5);
+        scene.fog.near = 16 * fit;
+        scene.fog.far = 38 * fit;
+        controls.maxDistance = 30 * fit;
+        leaders.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      }
+      addEventListener('resize', resize);
+      resize();
+
+      // ---------------------------------------------------------------- animación
+      // El encuadre acompaña al pelado sin pelearse con la órbita del usuario:
+      // cada cuadro se aplica solo la diferencia respecto al anterior.
+      const framing = { shift: 0, zoom: 1 };
+      const offset = new THREE.Vector3();
+      const clock = new THREE.Clock();
+
+      function frame() {
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const time = clock.elapsedTime;
+
+        if (auto) {
+          autoPhase += dt * 0.55;
+          target = 0.5 - 0.5 * Math.cos(autoPhase);
+          showTarget();
+        }
+        // Amortiguación exponencial: mismo tacto a 30 que a 120 cuadros por segundo.
+        progress += (target - progress) * (1 - Math.exp(-dt * 5.5));
+        if (Math.abs(target - progress) < 1e-4) progress = target;
+        const p = progress;
+
+        // Pelado telescópico: el forro se va lejos, la cinta se queda a medio camino.
+        pvc.position.x = -PVC_TRAVEL * p;
+        pvc.scale.y = pvc.scale.z = 1 + 0.07 * p;
+        mylar.position.x = -MYLAR_TRAVEL * p;
+        mylar.scale.y = mylar.scale.z = 1 + 0.03 * p;
+        // Los hilos solo pueden abrirse cuando la cinta ya liberó la punta.
+        const open = smooth(p, 0.55, 1);
+        for (const strand of strands) shapeStrand(strand, strand.outer ? strand.maxSpread * open : 0);
+
+        // Reposo: balanceo lento sobre su eje, para que el metal nunca se vea quieto.
+        if (!calm.matches) {
+          cable.rotation.x = Math.sin(time * 0.35) * 0.22;
+          cable.position.y = Math.sin(time * 0.6) * 0.03;
+        }
+
+        const shift = -PVC_TRAVEL * 0.42 * p;
+        const zoom = (1 + 0.2 * p) * fit;
+        offset.subVectors(camera.position, controls.target).multiplyScalar(zoom / framing.zoom);
+        controls.target.x += shift - framing.shift;
+        camera.position.copy(controls.target).add(offset);
+        framing.shift = shift;
+        framing.zoom = zoom;
+
+        controls.update(dt);
+        composer.render(dt);
+        placeCallouts(p);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
