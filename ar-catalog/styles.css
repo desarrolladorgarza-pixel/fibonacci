@@ -655,3 +655,23 @@ dialog p {
     transition: none !important;
   }
 }
+
+/* ---- giro de 360° (renders de Blender) ----------------------------------------- */
+
+#cutout.spin {
+  /* El render ya trae su propia sombra en el canal alfa. */
+  filter: none;
+}
+
+.angles button.spin-button {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#spin-row {
+  flex: 1 1 100%;
+}

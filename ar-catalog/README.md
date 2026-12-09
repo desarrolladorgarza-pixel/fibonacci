@@ -52,6 +52,9 @@ NODE_USE_ENV_PROXY=1 node tools/extract.mjs https://www.ciosa.com/productos/deta
 python3 tools/cutout.py <CODIGO>
 # 3. (opcional) Modelo 3D, si hay un generador para ese tipo de pieza
 node tools/build-model.mjs <CODIGO> starter-plgr
+# 4. (opcional) Acabado en Blender: modelo de AR con texturas horneadas + giro de 360°
+python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy
+.venv-blender/bin/python tools/blender_pipeline.py <CODIGO>
 ```
 
 - `tools/extract.mjs` lee la ficha embebida en la página (`let npc = {…}`), la
@@ -63,6 +66,26 @@ node tools/build-model.mjs <CODIGO> starter-plgr
   `model.glb` (con animación «Explosionado») y `model-ar.glb` (sin animación,
   para Scene Viewer).
 
+## Blender en el proceso
+
+Blender no renderiza dentro de la AR (el teléfono dibuja la pieza en tiempo
+real); trabaja antes, sin interfaz, sobre el `model.glb` del paso 3:
+
+- **Modelo para AR** (`model-hq.glb`, `model-hq-ar.glb`): redondea las aristas,
+  despliega toda la pieza en un atlas UV y hornea con Cycles la oclusión
+  (sombras de contacto), el grano de la fundición (mapa de normales) y la
+  rugosidad. Conserva las fichas 3D y la animación «Explosionado».
+- **Giro de 360°** (`spin/00.webp` … `23.webp`): 24 renders de Cycles con luz de
+  estudio, fondo transparente y la sombra de la pieza en el canal alfa. En el
+  modo *Foto real* aparece como el botón **360°** con un deslizador.
+
+En CPU (4 núcleos) tarda unos 4 min el horneado y ~35 s cada imagen del giro.
+`--no-spin`, `--only-spin`, `--frames` y `--samples` ajustan el trabajo. También
+corre dentro de Blender: `blender -b -P tools/blender_pipeline.py -- <CODIGO>`.
+
+El realismo sigue acotado por el modelo de origen: Blender mejora materiales, luz
+y sombras, no la fidelidad de la forma.
+
 ## Estructura
 
 ```
@@ -73,7 +96,8 @@ models/info-cards.js                fichas 3D (descripción, características, a
 catalog/index.json                  piezas disponibles
 catalog/<codigo>/product.json       datos extraídos + modelo + puntos de detalle
 catalog/<codigo>/photos|cutouts     fotos del catálogo y sus recortes
-tools/                              extractor, recortes, generador de GLB, servidor de desarrollo
+catalog/<codigo>/spin               giro de 360° renderizado en Blender
+tools/                              extractor, recortes, generador de GLB, proceso de Blender, servidor
 ```
 
 ## Siguiente paso natural

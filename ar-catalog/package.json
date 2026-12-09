@@ -7,7 +7,6 @@
     "extract": "node tools/extract.mjs",
     "model": "node tools/build-model.mjs",
     "cutouts": "python3 tools/cutout.py",
-    "vendor": "node tools/vendor.mjs",
     "serve": "node tools/serve.mjs"
   },
   "devDependencies": {

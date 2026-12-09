@@ -308,25 +308,52 @@ $('photo-stage').addEventListener(
   { passive: false },
 );
 
+const spinFrame = (i) => base + product.spin.pattern.replace('{i}', String(i).padStart(2, '0'));
+
+/** `index` es el número de foto del catálogo, o 'spin' para el giro renderizado. */
 function selectAngle(index) {
-  const photo = product.photos[index];
-  cutout.src = base + (photo.cutout ?? photo.file);
-  cutout.alt = `Foto ${index + 1} de la pieza ${product.code}`;
-  [...$('angles').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  const spinning = index === 'spin';
+  cutout.classList.toggle('spin', spinning);
+  $('spin-row').hidden = !spinning;
+  if (spinning) {
+    cutout.src = spinFrame(Number($('spin').value));
+    cutout.alt = `Render de la pieza ${product.code}, giro de 360°`;
+  } else {
+    const photo = product.photos[index];
+    cutout.src = base + (photo.cutout ?? photo.file);
+    cutout.alt = `Foto ${index + 1} de la pieza ${product.code}`;
+  }
+  [...$('angles').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.angle === String(index))));
 }
+
+$('spin').addEventListener('input', (e) => (cutout.src = spinFrame(Number(e.target.value))));
 
 function renderAngles() {
   $('angles').innerHTML = '';
+  if (product.spin) {
+    const button = document.createElement('button');
+    button.className = 'spin-button';
+    button.dataset.angle = 'spin';
+    button.textContent = '360°';
+    button.setAttribute('aria-label', 'Giro de 360° renderizado');
+    button.addEventListener('click', () => selectAngle('spin'));
+    $('angles').append(button);
+    $('spin').max = product.spin.frames - 1;
+    $('spin').value = 0;
+    // Se precargan para que el giro no parpadee al arrastrar.
+    for (let i = 0; i < product.spin.frames; i++) new Image().src = spinFrame(i);
+  }
   product.photos.forEach((photo, i) => {
     const button = document.createElement('button');
-    button.setAttribute('aria-label', `Ángulo ${i + 1}`);
+    button.dataset.angle = String(i);
+    button.setAttribute('aria-label', `Foto ${i + 1}`);
     button.innerHTML = `<img src="${esc(base + photo.file)}" alt="" loading="lazy" />`;
     button.addEventListener('click', () => selectAngle(i));
     $('angles').append(button);
   });
   Object.assign(pose, { x: 0, y: 0, scale: 1, angle: 0 });
   applyPose();
-  selectAngle(0);
+  selectAngle(product.spin ? 'spin' : 0);
 }
 
 function stopCamera() {
