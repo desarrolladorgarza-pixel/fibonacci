@@ -1,0 +1,49 @@
+// Prueba la página WMS en un navegador sin ventana. Con --save guarda las escenas
+// iniciales (wms/tablero.glb, wms/tarima.glb) que usa Scene Viewer en Android sin WebXR.
+//   node tools/build-wms.mjs --save
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import { serve, ROOT } from './serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.env.SHOTS ? process.env.SHOTS + '/' : null; // carpeta opcional para capturas
+const save = process.argv.includes('--save');
+const server = await serve(0);
+const url = `http://127.0.0.1:${server.address().port}/wms/`;
+const browser = await chromium.launch();
+for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
+  page.on('pageerror', (e) => console.log('pageerror:', e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.wms);
+  const steps = [['tablero', '¿Cuántos pedidos están pendientes por procesar?'], ['tarima', 'proyéctame los pedidos en una tarima'], ['capacidad', 'cuantos pedidos mas cabrian']];
+  for (const [key, q] of steps) {
+    await page.fill('#q', q);
+    const loaded = page.evaluate(() => new Promise((ok) => document.getElementById('viewer').addEventListener('load', ok, { once: true })));
+    await page.press('#q', 'Enter');
+    await loaded;
+    await page.waitForTimeout(1200);
+    console.log(name, key, '→', await page.textContent('#reply'));
+    if (out) await page.screenshot({ path: `${out}wms-${name}-${key}.png`, fullPage: name === 'phone' });
+    if (save && name === 'desk' && key !== 'capacidad') {
+      const b64 = await page.evaluate(async () => {
+        const buf = new Uint8Array(await (await fetch(window.wms.estado.url)).arrayBuffer());
+        let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        return btoa(s);
+      });
+      fs.writeFileSync(`${ROOT}/wms/${key}.glb`, Buffer.from(b64, 'base64'));
+      console.log('guardado', key + '.glb', Buffer.from(b64, 'base64').length);
+    }
+  }
+  if (name === 'desk') {
+    await page.uncheck('input[data-pedido="135170"]');
+    await page.waitForTimeout(800);
+    await page.click('[data-q*="más caben"]');
+    await page.waitForTimeout(1500);
+    console.log('simulación →', await page.textContent('#reply'));
+    if (out) await page.screenshot({ path: `${out}wms-desk-sim.png` });
+    console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  } else console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  await page.close();
+}
+await browser.close(); server.close();

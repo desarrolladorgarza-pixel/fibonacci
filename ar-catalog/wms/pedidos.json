@@ -1,0 +1,2098 @@
+{
+ "fuente": "muestra_10_pedidos_2026-12-10.xlsx",
+ "corte": "2026-12-10",
+ "pedidos": [
+  {
+   "id": 114915,
+   "folio": "4400369915",
+   "entrega": "80407938",
+   "fecha": "2025-01-30T12:54:16",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "11846C",
+     "desc": "SOLENOIDE DELCO PG260F1 PG260F2 66-132",
+     "cant": 40,
+     "um": "PZA",
+     "mm": [
+      168,
+      60,
+      72
+     ],
+     "kg": 0.72
+    },
+    {
+     "pos": 20,
+     "sku": "43168C",
+     "desc": "SENSOR MAP FORD FIESTA 1.6L 14-15",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      84,
+      48,
+      62
+     ],
+     "kg": 0.042
+    },
+    {
+     "pos": 30,
+     "sku": "DNK8653D1454",
+     "desc": "BALATA DELANTERA SM FORD",
+     "cant": 4,
+     "um": "JGO",
+     "mm": [
+      156,
+      96,
+      90
+     ],
+     "kg": 1.4
+    },
+    {
+     "pos": 40,
+     "sku": "41344C",
+     "desc": "SOLENOIDE MARCHA NIPPONDENSO TOYOTA",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      180,
+      72,
+      72
+     ],
+     "kg": 0.56
+    },
+    {
+     "pos": 50,
+     "sku": "11845C",
+     "desc": "SOLENOIDE DELCO PG200 PG250 PRES 66-121",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      180,
+      60,
+      72
+     ],
+     "kg": 0.64
+    },
+    {
+     "pos": 60,
+     "sku": "DNK9254D2024LM",
+     "desc": "BALATA DELANTERA LM CHEVROLET",
+     "cant": 4,
+     "um": "JGO",
+     "mm": [
+      144,
+      84,
+      92
+     ],
+     "kg": 1.38
+    },
+    {
+     "pos": 70,
+     "sku": "DNK9483D2247SD",
+     "desc": "BALATA DELANTERA Y TRASERA VW SD",
+     "cant": 6,
+     "um": "JGO",
+     "mm": [
+      192,
+      132,
+      92
+     ],
+     "kg": 2.8
+    },
+    {
+     "pos": 80,
+     "sku": "DNK7318D815",
+     "desc": "BALATA DELANTERA SM NISSAN",
+     "cant": 10,
+     "um": "JGO",
+     "mm": [
+      198,
+      123,
+      90
+     ],
+     "kg": 1.72
+    },
+    {
+     "pos": 90,
+     "sku": "06728C",
+     "desc": "BOMBA GASOLINA REP GM SILVERADO E3500PK",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      252,
+      132,
+      97
+     ],
+     "kg": 0.72
+    },
+    {
+     "pos": 100,
+     "sku": "41961C",
+     "desc": "REGULADOR HITACHI IH738",
+     "cant": 20,
+     "um": "PZA",
+     "mm": [
+      108,
+      48,
+      64
+     ],
+     "kg": 0.094
+    },
+    {
+     "pos": 110,
+     "sku": "11834C",
+     "desc": "SOLENOIDE BOSCH VW CARIBE 66-9126",
+     "cant": 20,
+     "um": "PZA",
+     "mm": [
+      168,
+      60,
+      70
+     ],
+     "kg": 0.81
+    },
+    {
+     "pos": 120,
+     "sku": "11625C",
+     "desc": "BOBINA NISSAN 240SX 2.4L 91-94 UF118",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      120,
+      96,
+      105
+     ],
+     "kg": 0.42
+    },
+    {
+     "pos": 130,
+     "sku": "11061C",
+     "desc": "RELEVADOR MOTOVENTILADOR GMCHEVY AMARILL",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      60,
+      48,
+      44
+     ],
+     "kg": 0.03
+    },
+    {
+     "pos": 140,
+     "sku": "05061C",
+     "desc": "BOMBA GASOLINA REP UNIVERSAL E8023",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      178,
+      110,
+      77
+     ],
+     "kg": 0.68
+    },
+    {
+     "pos": 150,
+     "sku": "38744C",
+     "desc": "SOLENOIDE FORD TRITON 66-209",
+     "cant": 14,
+     "um": "PZA",
+     "mm": [
+      180,
+      72,
+      72
+     ],
+     "kg": 0.688
+    },
+    {
+     "pos": 160,
+     "sku": "37406C",
+     "desc": "SOLENOIDE HITACHI NISSAN TSURUIII66-8136",
+     "cant": 7,
+     "um": "PZA",
+     "mm": [
+      171,
+      80,
+      72
+     ],
+     "kg": 0.62
+    },
+    {
+     "pos": 170,
+     "sku": "07705C",
+     "desc": "PORTA CARBON ALT BOSCH VW SEDAN FUEL INJ",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      108,
+      60,
+      72
+     ],
+     "kg": 0.046
+    },
+    {
+     "pos": 180,
+     "sku": "DNK8472D1363SD",
+     "desc": "BALATA DELANTERA SD CADILLAC",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      241,
+      129,
+      90
+     ],
+     "kg": 2.48
+    },
+    {
+     "pos": 190,
+     "sku": "DNK7653D785",
+     "desc": "BALATA TRASERA SM CHEVROLET",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      240,
+      108,
+      90
+     ],
+     "kg": 2.42
+    },
+    {
+     "pos": 200,
+     "sku": "41931C",
+     "desc": "REGULADOR DELCO D702",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      120,
+      72,
+      42
+     ],
+     "kg": 0.06
+    },
+    {
+     "pos": 210,
+     "sku": "DNK8290D1176",
+     "desc": "BALATA DELANTERA SM CHEVROLET",
+     "cant": 5,
+     "um": "JGO",
+     "mm": [
+      156,
+      84,
+      90
+     ],
+     "kg": 1.4
+    },
+    {
+     "pos": 220,
+     "sku": "40717C",
+     "desc": "BOBINA MAZDA 6 V6 3.0L",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      213,
+      91,
+      62
+     ],
+     "kg": 0.22
+    },
+    {
+     "pos": 230,
+     "sku": "39444C",
+     "desc": "IMPULSOR TOTALPARTS BOSCH FORD 54-9127",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      72,
+      48,
+      66
+     ],
+     "kg": 0.28
+    },
+    {
+     "pos": 240,
+     "sku": "39479C",
+     "desc": "IMPULSOR TOTALPARTS BOSCH NISSAN 54-9139",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      87,
+      52,
+      60
+     ],
+     "kg": 0.32
+    },
+    {
+     "pos": 250,
+     "sku": "42000C",
+     "desc": "REGULADOR MITSUBISHI IM318",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      108,
+      96,
+      50
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 260,
+     "sku": "03383C",
+     "desc": "SWITCH LUZ DODGE JEEP CHEROKEE 84-DS220",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      78,
+      68,
+      77
+     ],
+     "kg": 0.16
+    },
+    {
+     "pos": 270,
+     "sku": "41346C",
+     "desc": "SOLENOIDE MARCHA MITSUBISHI JEEP LIBERTY",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      179,
+      80,
+      72
+     ],
+     "kg": 0.7
+    },
+    {
+     "pos": 280,
+     "sku": "43736C",
+     "desc": "PORTA DIODO NIPPONDENSO INR733P",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      120,
+      120,
+      57
+     ],
+     "kg": 0.18
+    },
+    {
+     "pos": 290,
+     "sku": "40367C",
+     "desc": "SOLENOIDE MITSUBISHI NISSAN PICK UP D22",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      156,
+      60,
+      75
+     ],
+     "kg": 0.68
+    },
+    {
+     "pos": 300,
+     "sku": "43723C",
+     "desc": "PORTA DIODO BOSCH IBR275",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      132,
+      132,
+      72
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 310,
+     "sku": "49887C",
+     "desc": "PALANCA DIRECCIONALES  CBS1076",
+     "cant": 26,
+     "um": "PZA",
+     "mm": [
+      228,
+      106,
+      87
+     ],
+     "kg": 0.22
+    },
+    {
+     "pos": 320,
+     "sku": "04909C",
+     "desc": "VALVULA BYPASS FORD CROWN VICTORIA AC56",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      156,
+      74,
+      97
+     ],
+     "kg": 0.3
+    },
+    {
+     "pos": 330,
+     "sku": "40736C",
+     "desc": "BOBINA HONDA CIVICC 1.3L HYBRID 03-05TRA",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      205,
+      78,
+      84
+     ],
+     "kg": 0.26
+    },
+    {
+     "pos": 340,
+     "sku": "51022C",
+     "desc": "PORTA CARBON DE MARCHA BOSCH CHEVROLET A",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      96,
+      96,
+      52
+     ],
+     "kg": 0.16
+    },
+    {
+     "pos": 350,
+     "sku": "38414C",
+     "desc": "BOBINA HONDA ACURA RL TL 3.5L 3.7L UF603",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      204,
+      108,
+      80
+     ],
+     "kg": 0.26
+    },
+    {
+     "pos": 360,
+     "sku": "03317C",
+     "desc": "SWITCH LUZ FORD BRONCO E VAN PICK DS188",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      84,
+      72,
+      102
+     ],
+     "kg": 0.18
+    },
+    {
+     "pos": 370,
+     "sku": "04927C",
+     "desc": "VALVULA IAC GM 2.2L 2.4L CAVALIER AC64",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      84,
+      60,
+      47
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 380,
+     "sku": "43742C",
+     "desc": "REGULADOR NIPPONDENSO IN-6302",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      72,
+      60,
+      57
+     ],
+     "kg": 0.046
+    },
+    {
+     "pos": 390,
+     "sku": "44209C",
+     "desc": "VÁVULA IAC GM SPARK 1.2 11-15",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      84,
+      60,
+      47
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 400,
+     "sku": "05054C",
+     "desc": "BOMBA GASOLINA REP GM CENTURY E3240",
+     "cant": 20,
+     "um": "PZA",
+     "mm": [
+      178,
+      119,
+      77
+     ],
+     "kg": 0.42
+    },
+    {
+     "pos": 410,
+     "sku": "50577C",
+     "desc": "PORTA CARBON MARCHA BOSCH NEW HOLLAND, I",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      93,
+      90,
+      51
+     ],
+     "kg": 0.21
+    },
+    {
+     "pos": 420,
+     "sku": "51164C",
+     "desc": "SENSOR ABS T DODGE DURANGO CHEROKEE 11-1",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      93,
+      38,
+      133
+     ],
+     "kg": 0.06
+    },
+    {
+     "pos": 430,
+     "sku": "04717C",
+     "desc": "SENSOR ECT/CTS FORD RANGER 83-01 TX6",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      60,
+      36,
+      38
+     ],
+     "kg": 0.046
+    },
+    {
+     "pos": 440,
+     "sku": "03542C",
+     "desc": "CILINDRO LLAVE FORD CAMIONETA US175L",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      84,
+      84,
+      66
+     ],
+     "kg": 0.22
+    },
+    {
+     "pos": 450,
+     "sku": "12662C",
+     "desc": "SENSOR TPS CHEROKEE GRAND CHEROKEE TH189",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      72,
+      48,
+      67
+     ],
+     "kg": 0.036
+    },
+    {
+     "pos": 460,
+     "sku": "50853C",
+     "desc": "SOLENOIDE MARCHA HITACHI NISSAN CUBE SEN",
+     "cant": 10,
+     "um": "PZA",
+     "mm": [
+      147,
+      59,
+      71
+     ],
+     "kg": 0.64
+    },
+    {
+     "pos": 470,
+     "sku": "09993C",
+     "desc": "CABLE INSTALACION ROJO CAL 12 30M",
+     "cant": 5,
+     "um": "ROL",
+     "mm": [
+      159,
+      154,
+      59
+     ],
+     "kg": 1.1
+    },
+    {
+     "pos": 480,
+     "sku": "DNK8433D1321",
+     "desc": "BALATA DELANTERA LM PONTIAC",
+     "cant": 4,
+     "um": "JGO",
+     "mm": [
+      144,
+      96,
+      87
+     ],
+     "kg": 1.248
+    },
+    {
+     "pos": 490,
+     "sku": "DNK9061D1830RS",
+     "desc": "BALATA  DELANTERA RS RENAULT LOGAN 2015",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      195,
+      138,
+      90
+     ],
+     "kg": 1.16
+    },
+    {
+     "pos": 500,
+     "sku": "DNK7877D976SD",
+     "desc": "BALATA DELANTERA SD TOYOTA",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      201,
+      125,
+      92
+     ],
+     "kg": 2.24
+    },
+    {
+     "pos": 510,
+     "sku": "DNK8804D1592SD",
+     "desc": "BALATA DELANTERA SD NISSAN",
+     "cant": 20,
+     "um": "JGO",
+     "mm": [
+      194,
+      114,
+      90
+     ],
+     "kg": 1.26
+    },
+    {
+     "pos": 520,
+     "sku": "DNK8385D1269",
+     "desc": "BALATA DELANTERA LM PONTIAC",
+     "cant": 5,
+     "um": "JGO",
+     "mm": [
+      156,
+      84,
+      92
+     ],
+     "kg": 1.34
+    },
+    {
+     "pos": 530,
+     "sku": "DNK7697D1732SD",
+     "desc": "BALATAS DYNAMIK DNK7697D1732SD",
+     "cant": 6,
+     "um": "JGO",
+     "mm": [
+      298,
+      155,
+      140
+     ],
+     "kg": 3.4
+    },
+    {
+     "pos": 540,
+     "sku": "DNK7709D768S",
+     "desc": "BALATA DELANTERA LM SEAT",
+     "cant": 13,
+     "um": "JGO",
+     "mm": [
+      245,
+      129,
+      92
+     ],
+     "kg": 1.6
+    },
+    {
+     "pos": 550,
+     "sku": "DNK9611D2385LM",
+     "desc": "BALATA DELANTERA LOW MET CHEVROLET",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      144,
+      84,
+      97
+     ],
+     "kg": 1.54
+    },
+    {
+     "pos": 560,
+     "sku": "DNK7706D833",
+     "desc": "BALATA DELANTERA SM FORD",
+     "cant": 3,
+     "um": "JGO",
+     "mm": [
+      192,
+      120,
+      90
+     ],
+     "kg": 1.92
+    },
+    {
+     "pos": 570,
+     "sku": "DNK8284D1173",
+     "desc": "BALATA DELANTERA LM CHEVROLET",
+     "cant": 4,
+     "um": "JGO",
+     "mm": [
+      192,
+      120,
+      97
+     ],
+     "kg": 1.16
+    },
+    {
+     "pos": 580,
+     "sku": "DNK8804D1592",
+     "desc": "BALATA DELANTERA LM NISSAN",
+     "cant": 40,
+     "um": "JGO",
+     "mm": [
+      192,
+      108,
+      92
+     ],
+     "kg": 1.24
+    },
+    {
+     "pos": 590,
+     "sku": "DNK7259D369",
+     "desc": "BALATA DELANTERA SM CADILLAC",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      192,
+      120,
+      92
+     ],
+     "kg": 1.72
+    }
+   ]
+  },
+  {
+   "id": 135170,
+   "folio": "4400381081",
+   "entrega": "80419390",
+   "fecha": "2025-03-22T07:34:17",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "41225C",
+     "desc": "SENSOR OXÍGENO TOYOTA RAV4 2.4 L4 04-05",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      144,
+      48,
+      62
+     ],
+     "kg": 0.015
+    },
+    {
+     "pos": 20,
+     "sku": "41748C",
+     "desc": "MARCHA BOSCH VW BORA GLI 2.0 AUDI A3",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      288,
+      168,
+      132
+     ],
+     "kg": 3.32
+    },
+    {
+     "pos": 30,
+     "sku": "27466C",
+     "desc": "INYECTOR DODGE CHEROKEE WRANGLER FJ714",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      80,
+      51,
+      46
+     ],
+     "kg": 0.102
+    },
+    {
+     "pos": 40,
+     "sku": "44331C",
+     "desc": "SENSOR ABS FORD RANGER 2.3 98-09 DEL-DER",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      120,
+      120,
+      72
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 50,
+     "sku": "40741C",
+     "desc": "BOBINA ISUZU RODEO 3.2L V6 CIL 6",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      201,
+      95,
+      77
+     ],
+     "kg": 0.34
+    },
+    {
+     "pos": 60,
+     "sku": "43339C",
+     "desc": "SWITCH MAESTRO",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      84,
+      72,
+      65
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 70,
+     "sku": "42726C",
+     "desc": "INYECTOR GM AVEO 1.6L 09-11",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      73,
+      59,
+      44
+     ],
+     "kg": 0.05
+    },
+    {
+     "pos": 80,
+     "sku": "SDNK34356791958",
+     "desc": "SENSOR DE DESGASTE BMW DELANTERO 1087MM",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      163,
+      120,
+      16
+     ],
+     "kg": 0.048
+    },
+    {
+     "pos": 90,
+     "sku": "13856C",
+     "desc": "SENSOR KS FORD PICK UP SERIES F 4.6KS127",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      94,
+      37,
+      125
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 100,
+     "sku": "42818C",
+     "desc": "INYECTOR GM MALIBU 2.2L, 2.4L 06-08",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      60,
+      51,
+      46
+     ],
+     "kg": 0.042
+    },
+    {
+     "pos": 110,
+     "sku": "42800C",
+     "desc": "INYECTOR HONDA CIVIC COUPE 1.7L 01-05",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      89,
+      41,
+      33
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 120,
+     "sku": "36800C",
+     "desc": "PALANCA DIRECC HONDA CIVIC 96-00 DS794",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      253,
+      88,
+      86
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 130,
+     "sku": "46220C",
+     "desc": "PALANCA DIRECC/LIMPIABRISAS CBS1338",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      233,
+      138,
+      134
+     ],
+     "kg": 0.28
+    },
+    {
+     "pos": 140,
+     "sku": "34327C",
+     "desc": "PALANCA DIRECC/LIMPIABRISAS DODGE DS799",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      263,
+      152,
+      142
+     ],
+     "kg": 0.28
+    },
+    {
+     "pos": 150,
+     "sku": "42908C",
+     "desc": "SENSOR CKP GM TRACKER 99-08",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      133,
+      98,
+      48
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 160,
+     "sku": "44252C",
+     "desc": "SOLENOIDE VVT HONDA ACCORD",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      140,
+      66,
+      63
+     ],
+     "kg": 0.14
+    },
+    {
+     "pos": 170,
+     "sku": "36798C",
+     "desc": "PALANCA DIRECC HONDA ACCORD 90-95 DS794",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      228,
+      82,
+      85
+     ],
+     "kg": 0.21
+    },
+    {
+     "pos": 180,
+     "sku": "44310C",
+     "desc": "REGULADOR PRESIÓN HONDA FIT 1.5L 09-13",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      77,
+      58,
+      44
+     ],
+     "kg": 0.034
+    },
+    {
+     "pos": 190,
+     "sku": "41173C",
+     "desc": "SENSOR OXÍGENO NISSAN QUEST 3 V6 96-97",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      138,
+      53,
+      57
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 200,
+     "sku": "44264C",
+     "desc": "SOLENOIDE VVT TOYOTA 4RUNNER",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      136,
+      58,
+      68
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 210,
+     "sku": "36796C",
+     "desc": "PALANCA DIRECC FORD MONDEO 1S7T-13335BE",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      225,
+      119,
+      85
+     ],
+     "kg": 0.194
+    },
+    {
+     "pos": 220,
+     "sku": "42865C",
+     "desc": "INYECTOR TOYOTA CAMRY 2.4L 03-11",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      55,
+      47,
+      44
+     ],
+     "kg": 0.042
+    },
+    {
+     "pos": 230,
+     "sku": "42874C",
+     "desc": "INYECTOR GM CAMARO 3.8L 00-02",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      78,
+      55,
+      45
+     ],
+     "kg": 0.038
+    },
+    {
+     "pos": 240,
+     "sku": "SOXNS016C",
+     "desc": "SENSOR OXIGENO NISSAN SENTRA 1.8L 4CIL",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      152,
+      53,
+      55
+     ],
+     "kg": 0.14
+    },
+    {
+     "pos": 250,
+     "sku": "42997C",
+     "desc": "SENSOR VSS TOYOTA COROLA 92-08",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      132,
+      84,
+      62
+     ],
+     "kg": 0.14
+    },
+    {
+     "pos": 260,
+     "sku": "13861C",
+     "desc": "SENSOR KS DODGE STRATUS SEBRING 2.4KS142",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      0,
+      0,
+      0
+     ],
+     "kg": 0
+    },
+    {
+     "pos": 270,
+     "sku": "42760C",
+     "desc": "INYECTOR NISSAN SENTRA, ALTIM 2.5L 07-13",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      173,
+      168,
+      187
+     ],
+     "kg": 0.032
+    },
+    {
+     "pos": 280,
+     "sku": "42891C",
+     "desc": "BOBINA MAZDA  2 1.5L 11-14",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      199,
+      99,
+      72
+     ],
+     "kg": 0.26
+    },
+    {
+     "pos": 290,
+     "sku": "43032C",
+     "desc": "SENSOR MAF MB CLASE 98-05,",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      150,
+      127,
+      122
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 300,
+     "sku": "44200C",
+     "desc": "SENSOR ABS FORD RANGER 2.3 98-09 DEL-IZQ",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      122,
+      120,
+      75
+     ],
+     "kg": 0.21
+    },
+    {
+     "pos": 310,
+     "sku": "44338C",
+     "desc": "SENSOR ABS CHRYSLER TOWN&COUNTRY",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      132,
+      132,
+      75
+     ],
+     "kg": 0.12
+    },
+    {
+     "pos": 320,
+     "sku": "SOXNS017C",
+     "desc": "SENSOR OXIGENO NISSAN SENTRA 1.6L 96-99",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      156,
+      60,
+      62
+     ],
+     "kg": 0.14
+    },
+    {
+     "pos": 330,
+     "sku": "37456C",
+     "desc": "PALANCA DIRECC/LUCES JEEP GRAND CBS1218",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      240,
+      132,
+      95
+     ],
+     "kg": 0.22
+    },
+    {
+     "pos": 340,
+     "sku": "12147C",
+     "desc": "SENSOR MAF FORD WINDSTAR 3.8L 6 MF0881",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      151,
+      120,
+      129
+     ],
+     "kg": 0.48
+    },
+    {
+     "pos": 350,
+     "sku": "47336C",
+     "desc": "MOTOVENTILADOR HONDA CRV",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      581,
+      450,
+      115
+     ],
+     "kg": 2.02
+    },
+    {
+     "pos": 360,
+     "sku": "43235C",
+     "desc": "SENSOR TPS GM SILVERADO 1500 5.3L",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      128,
+      87,
+      56
+     ],
+     "kg": 0.12
+    },
+    {
+     "pos": 370,
+     "sku": "43332C",
+     "desc": "SIWTCH MAESTRO",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      228,
+      108,
+      87
+     ],
+     "kg": 0.2
+    },
+    {
+     "pos": 380,
+     "sku": "41255C",
+     "desc": "SENSOR OXÍGENO FORD FUSION 3 V6 10-10",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      0,
+      0,
+      0
+     ],
+     "kg": 0
+    },
+    {
+     "pos": 390,
+     "sku": "41719C",
+     "desc": "BOMBA REP GM CAPTIVA SPORT L4 V6 12-15",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      252,
+      228,
+      190
+     ],
+     "kg": 0.86
+    },
+    {
+     "pos": 400,
+     "sku": "42793C",
+     "desc": "INYECTOR MAZDA 3 2.5L, MAZDA 6 10-13",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      61,
+      55,
+      41
+     ],
+     "kg": 0.02
+    },
+    {
+     "pos": 410,
+     "sku": "36784C",
+     "desc": "PALANCA DIRECC HONDA ACCORD 98-02 DS1299",
+     "cant": 10,
+     "um": "PZA",
+     "mm": [
+      243,
+      94,
+      92
+     ],
+     "kg": 0.22
+    },
+    {
+     "pos": 420,
+     "sku": "49559C",
+     "desc": "REGULADOR ALTERNADOR VALEO HYUNDAI M536",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      84,
+      60,
+      72
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 430,
+     "sku": "44339C",
+     "desc": "SENSOR ABS FORD EDGE 3.5 07-14 DEL-DER",
+     "cant": 7,
+     "um": "PZA",
+     "mm": [
+      132,
+      120,
+      75
+     ],
+     "kg": 0.12
+    },
+    {
+     "pos": 440,
+     "sku": "43305C",
+     "desc": "PALANCA DIRECCIONALES",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      232,
+      129,
+      134
+     ],
+     "kg": 0.306
+    },
+    {
+     "pos": 450,
+     "sku": "42814C",
+     "desc": "INYECTOR GM TRACKER 2.0L 99-03",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      74,
+      59,
+      40
+     ],
+     "kg": 0.06
+    },
+    {
+     "pos": 460,
+     "sku": "42825C",
+     "desc": "INYECTOR DODGE NEON 2.0L 98-01",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      83,
+      61,
+      43
+     ],
+     "kg": 0.046
+    },
+    {
+     "pos": 470,
+     "sku": "14163C",
+     "desc": "INYECTOR HONDA ACCORD EX 2.3L 98-02FJ340",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      73,
+      54,
+      46
+     ],
+     "kg": 0.078
+    },
+    {
+     "pos": 480,
+     "sku": "42801C",
+     "desc": "INYECTOR GM EQUINOX 3.4L 05-09",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      64,
+      57,
+      46
+     ],
+     "kg": 0.048
+    },
+    {
+     "pos": 490,
+     "sku": "44334C",
+     "desc": "SENSOR ABS FORD ESCAPE 3.0 01-04",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      132,
+      132,
+      75
+     ],
+     "kg": 0.15
+    }
+   ]
+  },
+  {
+   "id": 141713,
+   "folio": "5400609202",
+   "entrega": "6404055793",
+   "fecha": "2025-04-07T20:45:10",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "11752C",
+     "desc": "SENSOR OXIGENO CHEVY C2 1.6L MPFI SG827",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      156,
+      60,
+      72
+     ],
+     "kg": 0.12
+    }
+   ]
+  },
+  {
+   "id": 157687,
+   "folio": "5400637999",
+   "entrega": "6404139971",
+   "fecha": "2025-05-27T20:14:01",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "41168C",
+     "desc": "SENSOR OXÍGENO OPEL CORSA 1.4 L4 00-03",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      144,
+      72,
+      63
+     ],
+     "kg": 0.16
+    }
+   ]
+  },
+  {
+   "id": 201194,
+   "folio": "4400417593",
+   "entrega": "80456756",
+   "fecha": "2025-09-09T07:07:04",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "03455C",
+     "desc": "PALANCA LIMPIABRISAS GM 81-94 CROMADA",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      252,
+      84,
+      92
+     ],
+     "kg": 0.11
+    },
+    {
+     "pos": 20,
+     "sku": "50008C",
+     "desc": "SENSOR VSS CIVIC 06-11 T/A, EJE DELANTER",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      82,
+      61,
+      47
+     ],
+     "kg": 0.044
+    },
+    {
+     "pos": 30,
+     "sku": "13887C",
+     "desc": "SENSOR CKP DODGE LIBERTY GRAND PC487",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      93,
+      64,
+      50
+     ],
+     "kg": 0.06
+    },
+    {
+     "pos": 40,
+     "sku": "43741C",
+     "desc": "REGULADOR NIPPONDENSO IN-456",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      108,
+      60,
+      59
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 50,
+     "sku": "10217C",
+     "desc": "MOTOR LIMPIABRISAS NISSAN T/BOSCH 041062",
+     "cant": 50,
+     "um": "PZA",
+     "mm": [
+      199,
+      150,
+      141
+     ],
+     "kg": 1.7
+    },
+    {
+     "pos": 60,
+     "sku": "03484C",
+     "desc": "BOTON MARCHA 2 POLOS REFORZADO AHULADO",
+     "cant": 172,
+     "um": "PZA",
+     "mm": [
+      72,
+      36,
+      46
+     ],
+     "kg": 0.06
+    },
+    {
+     "pos": 70,
+     "sku": "50385C",
+     "desc": "VÃ_x0081_LVULA VVT VW/AUDI TIGUAN 2.0T 2009 -",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      144,
+      70,
+      72
+     ],
+     "kg": 0.092
+    },
+    {
+     "pos": 80,
+     "sku": "49933C",
+     "desc": "SOCKET UNIVERSAL PARA FOCO 3156.",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      220,
+      150,
+      70
+     ],
+     "kg": 0.15
+    },
+    {
+     "pos": 90,
+     "sku": "41337C",
+     "desc": "PORTA CARBON MARCHA HITACHI NISSAN",
+     "cant": 12,
+     "um": "PZA",
+     "mm": [
+      75,
+      31,
+      81
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 100,
+     "sku": "02909C",
+     "desc": "ARMADURA MARCHA FORD PMGR IMANES 61-210",
+     "cant": 46,
+     "um": "PZA",
+     "mm": [
+      180,
+      72,
+      72
+     ],
+     "kg": 0.82
+    },
+    {
+     "pos": 110,
+     "sku": "10218C",
+     "desc": "MOTOR LIMPIABRISAS VW A3 T/BOSCH 041 092",
+     "cant": 38,
+     "um": "PZA",
+     "mm": [
+      201,
+      103,
+      119
+     ],
+     "kg": 1.28
+    },
+    {
+     "pos": 120,
+     "sku": "10221C",
+     "desc": "MOTOR LIMPIABRISAS GM T/BOSCH 041 124",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      238,
+      183,
+      147
+     ],
+     "kg": 1.56
+    },
+    {
+     "pos": 130,
+     "sku": "36586C",
+     "desc": "REGULADOR ALT DELCO CS130 105A D4 35-127",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      109,
+      68,
+      28
+     ],
+     "kg": 0.04
+    },
+    {
+     "pos": 140,
+     "sku": "10059C",
+     "desc": "ARNES MODULO FORD DIS GRIS NEGRO 6PUNTAS",
+     "cant": 20,
+     "um": "PZA",
+     "mm": [
+      210,
+      75,
+      22
+     ],
+     "kg": 0.036
+    },
+    {
+     "pos": 150,
+     "sku": "SOXCH025C",
+     "desc": "SENSOR OXIGENO DODGE VOYAGER TOWN & COUN",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      144,
+      52,
+      61
+     ],
+     "kg": 0.17
+    },
+    {
+     "pos": 160,
+     "sku": "02307C",
+     "desc": "ARNES REGULADOR ALT D702 DELCO CS130D",
+     "cant": 30,
+     "um": "PZA",
+     "mm": [
+      220,
+      75,
+      15
+     ],
+     "kg": 0.02
+    },
+    {
+     "pos": 170,
+     "sku": "10395C",
+     "desc": "REGULADOR PRESION GASOLINA NISSAN PR95",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      76,
+      51,
+      46
+     ],
+     "kg": 0.1
+    },
+    {
+     "pos": 180,
+     "sku": "39014C",
+     "desc": "BOBINA FORD EXPLORER 4.0L 91-10 FD480",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      173,
+      146,
+      117
+     ],
+     "kg": 1.58
+    },
+    {
+     "pos": 190,
+     "sku": "14081C",
+     "desc": "MOTOVENTILADOR POINTER S/A/C C/ASPAS",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      354,
+      346,
+      222
+     ],
+     "kg": 2.58
+    },
+    {
+     "pos": 200,
+     "sku": "04543C",
+     "desc": "FOCO HALOGENO 9005 12VW 65W 1PZA.",
+     "cant": 18,
+     "um": "PZA",
+     "mm": [
+      60,
+      48,
+      51
+     ],
+     "kg": 0.024
+    },
+    {
+     "pos": 210,
+     "sku": "40936C",
+     "desc": "ROTOR ALT FORD 3G 95A 12V WAI 28-208",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      205,
+      140,
+      132
+     ],
+     "kg": 2.78
+    },
+    {
+     "pos": 220,
+     "sku": "40169C",
+     "desc": "BOBINA JEEP GRAND CHEROKEE UF601",
+     "cant": 6,
+     "um": "PZA",
+     "mm": [
+      216,
+      120,
+      107
+     ],
+     "kg": 0.48
+    },
+    {
+     "pos": 230,
+     "sku": "12507C",
+     "desc": "PORTA CARBON MARCHA DELCO PG260M 69-114",
+     "cant": 15,
+     "um": "PZA",
+     "mm": [
+      108,
+      96,
+      55
+     ],
+     "kg": 0.16
+    },
+    {
+     "pos": 240,
+     "sku": "37369C",
+     "desc": "MODULO MAGNETO JEEP CHEROKEE 56026746",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      132,
+      88,
+      54
+     ],
+     "kg": 0.048
+    },
+    {
+     "pos": 250,
+     "sku": "40721C",
+     "desc": "BOMBA GASOLINA MOD FORDFOCUS12-14 E2592M",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      485,
+      312,
+      187
+     ],
+     "kg": 1.36
+    },
+    {
+     "pos": 260,
+     "sku": "13538C",
+     "desc": "ARNES RELEVADOR GM 5 PATAS DELG MODERNO",
+     "cant": 5,
+     "um": "PZA",
+     "mm": [
+      210,
+      105,
+      35
+     ],
+     "kg": 0.046
+    },
+    {
+     "pos": 270,
+     "sku": "40603C",
+     "desc": "REGULADOR ALT VALEO GM ISUZU 105A",
+     "cant": 7,
+     "um": "PZA",
+     "mm": [
+      72,
+      60,
+      73
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 280,
+     "sku": "49595C",
+     "desc": "REGULADOR ALTERNADOR NIPPONDENSO46-82200",
+     "cant": 2,
+     "um": "PZA",
+     "mm": [
+      108,
+      60,
+      60
+     ],
+     "kg": 0.044
+    },
+    {
+     "pos": 290,
+     "sku": "40065C",
+     "desc": "SENSOR CMP ARBOL LEVAS OPTRA 04-05 PC421",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      122,
+      94,
+      41
+     ],
+     "kg": 0.054
+    },
+    {
+     "pos": 300,
+     "sku": "40416C",
+     "desc": "MOTOVENTILADOR C/ASPAS TOLVA FA70022",
+     "cant": 3,
+     "um": "PZA",
+     "mm": [
+      576,
+      540,
+      145
+     ],
+     "kg": 3.18
+    },
+    {
+     "pos": 310,
+     "sku": "49550C",
+     "desc": "REGULADOR ALTERNADOR VALEO M542",
+     "cant": 4,
+     "um": "PZA",
+     "mm": [
+      84,
+      60,
+      75
+     ],
+     "kg": 0.08
+    },
+    {
+     "pos": 320,
+     "sku": "10222C",
+     "desc": "MOTOR LIMPIABRISAS FORD T/BOSCH 041 010",
+     "cant": 13,
+     "um": "PZA",
+     "mm": [
+      240,
+      180,
+      147
+     ],
+     "kg": 1.34
+    },
+    {
+     "pos": 330,
+     "sku": "41408C",
+     "desc": "PORTA CARBON BOSCH 336 562 VW CROSS FOX",
+     "cant": 60,
+     "um": "PZA",
+     "mm": [
+      84,
+      60,
+      38
+     ],
+     "kg": 0.1
+    }
+   ]
+  },
+  {
+   "id": 205503,
+   "folio": "5400723928",
+   "entrega": "6404359107",
+   "fecha": "2025-09-22T06:51:04",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "07702C",
+     "desc": "ALTERNADOR BOSCH 061 VW SEDAN 12V 51A",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      324,
+      300,
+      205
+     ],
+     "kg": 5.04
+    }
+   ]
+  },
+  {
+   "id": 258817,
+   "folio": "5400823569",
+   "entrega": "6404624692",
+   "fecha": "2026-02-17T19:01:19",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "42965C",
+     "desc": "SENSOR CMP GM COLORADO 3.5L, 3.7L 04-07",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      80,
+      60,
+      41
+     ],
+     "kg": 0.042
+    }
+   ]
+  },
+  {
+   "id": 301740,
+   "folio": "5100271369",
+   "entrega": "6100888827",
+   "fecha": "2026-05-29T12:00:58",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "44576C",
+     "desc": "MOTOVENTILADOR UNIV 9\" HACIA DENTRO 12V",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      312,
+      312,
+      87
+     ],
+     "kg": 1.02
+    }
+   ]
+  },
+  {
+   "id": 307904,
+   "folio": "5400923967",
+   "entrega": "6404850934",
+   "fecha": "2026-06-11T10:00:55",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "04738C",
+     "desc": "SENSOR TPS DODGE.CHEROKEE.WRANGLER TH143",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      85,
+      71,
+      47
+     ],
+     "kg": 0.038
+    },
+    {
+     "pos": 20,
+     "sku": "13574C",
+     "desc": "VALVULA IAC DODGE/JEEP CHEROKEE AC151",
+     "cant": 1,
+     "um": "PZA",
+     "mm": [
+      72,
+      72,
+      47
+     ],
+     "kg": 0.12
+    }
+   ]
+  },
+  {
+   "id": 323862,
+   "folio": "4400483247",
+   "entrega": "80524147",
+   "fecha": "2026-07-17T07:06:18",
+   "cliente": null,
+   "lineas": [
+    {
+     "pos": 10,
+     "sku": "DNKOEDO829CK",
+     "desc": "PASTILLA FRENO DISCO TRAS DODGE CK",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      146,
+      84,
+      87
+     ],
+     "kg": 1.02
+    },
+    {
+     "pos": 20,
+     "sku": "DNK8396D1280K",
+     "desc": "BALATA DELANTERA CK ACURA",
+     "cant": 1,
+     "um": "JGO",
+     "mm": [
+      228,
+      120,
+      92
+     ],
+     "kg": 2.04
+    },
+    {
+     "pos": 30,
+     "sku": "DNK7759D882",
+     "desc": "BALATA DELANTERA SM BUICK",
+     "cant": 3,
+     "um": "JGO",
+     "mm": [
+      255,
+      112,
+      90
+     ],
+     "kg": 2.06
+    },
+    {
+     "pos": 40,
+     "sku": "DNK8930D1707SD",
+     "desc": "BALATA TRASERA SD CADILLAC",
+     "cant": 4,
+     "um": "JGO",
+     "mm": [
+      192,
+      132,
+      92
+     ],
+     "kg": 1.42
+    },
+    {
+     "pos": 50,
+     "sku": "DNKOEDO833CK",
+     "desc": "PASTILLA FRENO DISCO DELA DODGE CK",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      181,
+      110,
+      88
+     ],
+     "kg": 1.7
+    },
+    {
+     "pos": 60,
+     "sku": "DNK8447D1336",
+     "desc": "BALATA TRASERA SM ACURA",
+     "cant": 2,
+     "um": "JGO",
+     "mm": [
+      139,
+      83,
+      87
+     ],
+     "kg": 0.88
+    }
+   ]
+  }
+ ]
+}

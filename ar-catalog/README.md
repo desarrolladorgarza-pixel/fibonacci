@@ -106,3 +106,23 @@ Sustituir el modelo paramétrico por uno fiel: CAD del fabricante, escaneo
 (fotogrametría con 40–80 fotos por pieza) o un servicio de imagen-a-3D
 alimentado con las fotos del catálogo. La app no cambia: basta dejar el `.glb`
 en `catalog/<codigo>/` y apuntarlo en `product.json`.
+
+## Pedidos pendientes del WMS en AR (`wms/`)
+
+`wms/index.html` responde tres preguntas (por texto, voz o botones) sobre los pedidos
+pendientes y muestra la respuesta en 3D/AR a escala real:
+
+1. **¿Cuántos pedidos están pendientes?** → tablero con indicadores y una barra por pedido.
+2. **Proyéctalos en la tarima** → acomodo por capas, de mayor a menor volumen, con % de ocupación.
+3. **¿Cuántos pedidos más caben?** → prueba los pedidos que no están en la tarima y dice cuáles entran.
+
+```bash
+python3 tools/import_orders.py pedidos.xlsx   # Excel del WMS → wms/pedidos.json
+node tools/build-wms.mjs --save               # prueba la página y guarda tablero.glb / tarima.glb
+```
+
+- `wms/packing.js`: acomodo (tarima 1.20 × 1.00 m, 1.50 m de carga, 1 000 kg; se cambia en `TARIMA`).
+  Es un plan aproximado: no valida aplastamiento ni centro de gravedad.
+- `wms/glb.js` + `wms/scenes.js`: generan el GLB en el navegador, sin dependencias.
+- Si el Excel trae una columna `cliente`, el tablero agrupa por cliente; si no, por serie de folio.
+- En AR, apaga «Tarima virtual» para proyectar solo la carga sobre una tarima real.
