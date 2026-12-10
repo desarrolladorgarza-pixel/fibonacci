@@ -1,6 +1,6 @@
 // Pedidos pendientes del WMS en realidad aumentada: tablero estratégico y acomodo en tarima.
 import { TARIMA, resumenPedido, carga, acomoda } from './packing.js';
-import { tablero, tarimaCargada, SERIES, OTROS, num } from './scenes.js';
+import { tablero, tarimaCargada, tarimasCargadas, SERIES, OTROS, SIMULADO, num } from './scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const viewer = $('viewer');
@@ -9,35 +9,99 @@ let datos, pedidos;
 
 // ---- datos -----------------------------------------------------------------------
 
-async function cargaDatos() {
-  const bruto = await (await fetch('pedidos.json')).json();
-  const corte = bruto.corte ? new Date(bruto.corte + 'T23:59:59') : new Date();
-  pedidos = bruto.pedidos.map((p) => ({
-    ...p, ...resumenPedido(p),
-    serie: p.folio.slice(0, 2),
-    dias: Math.max(0, Math.floor((corte - new Date(p.fecha)) / 864e5)),
-  }));
-  // Color por pedido: los 7 de mayor volumen llevan tono propio; el resto, gris «otros».
-  const grandes = [...pedidos].sort((a, b) => b.m3 - a.m3).slice(0, SERIES.length).map((p) => p.id);
-  let tono = 0;
-  for (const p of pedidos) p.color = grandes.includes(p.id) ? SERIES[tono++] : OTROS;
+let fuente, reales, simulados = [];
 
-  // Tarimas necesarias: se llenan una tras otra con los pedidos que van quedando.
-  let resto = pedidos, tarimas = 0;
-  while (resto.length && tarimas < 50) {
+async function cargaDatos() {
+  fuente = await (await fetch('pedidos.json')).json();
+  reales = fuente.pedidos.map(prepara);
+  // Color por pedido: los 7 de mayor volumen llevan tono propio; el resto, gris «otros».
+  const grandes = [...reales].sort((a, b) => b.m3 - a.m3).slice(0, SERIES.length).map((p) => p.id);
+  let tono = 0;
+  for (const p of reales) p.color = grandes.includes(p.id) ? SERIES[tono++] : OTROS;
+  recalcula();
+}
+
+function prepara(p) {
+  const corte = fuente.corte ? new Date(fuente.corte + 'T23:59:59') : new Date();
+  return {
+    ...p, ...resumenPedido(p),
+    serie: p.simulado ? 'SIM' : p.folio.slice(0, 2),
+    dias: Math.max(0, Math.floor((corte - new Date(p.fecha)) / 864e5)),
+  };
+}
+
+/** Reparte los pedidos en tarimas: cada una se llena con los que van quedando, del más antiguo al más reciente. */
+function reparte(lista) {
+  const tarimas = [];
+  let resto = lista;
+  while (resto.length && tarimas.length < 50) {
     const r = carga([], resto);
     if (!r.dentro.length) break; // un pedido que no cabe ni solo en una tarima
-    tarimas++;
+    tarimas.push(r);
     resto = r.rechazados.map((x) => x.pedido);
   }
+  return { tarimas, sinTarima: resto };
+}
+
+function recalcula() {
+  pedidos = [...reales, ...simulados];
+  const plan = reparte(pedidos);
   datos = {
-    fuente: bruto.fuente, corte: bruto.corte, pedidos, tarimas, sinTarima: resto,
+    fuente: fuente.fuente, corte: fuente.corte, pedidos, plan,
+    tarimas: plan.tarimas.length, sinTarima: plan.sinTarima,
+    tarimasReales: reparte(reales).tarimas.length,
+    simulados: simulados.length,
     hayCliente: pedidos.some((p) => p.cliente),
     diasMax: Math.max(...pedidos.map((p) => p.dias)),
     total: pedidos.reduce((t, p) => ({ lineas: t.lineas + p.renglones, piezas: t.piezas + p.piezas, m3: t.m3 + p.m3, kg: t.kg + p.kg }),
       { lineas: 0, piezas: 0, m3: 0, kg: 0 }),
     sinMedidas: pedidos.flatMap((p) => p.sinMedidas.map((l) => ({ pedido: p.id, ...l }))),
   };
+  estado.enTarima = null;
+  if (window.wms) window.wms.datos = datos;
+}
+
+// ---- simulación de pedidos que llegan --------------------------------------------
+
+const LOTE = 6, MAX_SIMULADOS = 18;
+
+function azar(semilla) { // generador reproducible (mulberry32): la demo da siempre lo mismo
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Crea pedidos ficticios con artículos que ya existen en los pedidos reales. */
+function simulaLlegada(n) {
+  const articulos = [...new Map(reales.flatMap((p) => p.lineas).filter((l) => l.mm.every((m) => m > 0)).map((l) => [l.sku, l])).values()];
+  const nuevos = [];
+  for (let k = 0; k < n; k++) {
+    const i = simulados.length + nuevos.length + 1;
+    const rnd = azar(20261210 + i * 7919);
+    const entre = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+    const t = rnd();
+    const [renglones, cantMax] = t < 0.35 ? [entre(1, 3), 3] : t < 0.8 ? [entre(8, 20), 6] : [entre(25, 40), 12];
+    const usados = new Set();
+    const lineas = [];
+    while (lineas.length < Math.min(renglones, articulos.length)) {
+      const a = articulos[entre(0, articulos.length - 1)];
+      if (usados.has(a.sku)) continue;
+      usados.add(a.sku);
+      lineas.push({ ...a, pos: (lineas.length + 1) * 10, cant: entre(1, cantMax) });
+    }
+    nuevos.push(prepara({
+      id: 900000 + i, folio: `SIM-${String(i).padStart(4, '0')}`, entrega: 's/d', simulado: true, cliente: null,
+      fecha: `${fuente.corte ?? new Date().toISOString().slice(0, 10)}T08:00:00`, lineas,
+    }));
+    nuevos.at(-1).color = SIMULADO;
+  }
+  simulados = [...simulados, ...nuevos];
+  recalcula();
+  return nuevos;
 }
 
 const porId = (id) => pedidos.find((p) => p.id === id);
@@ -45,9 +109,11 @@ const color = (id) => porId(id).color;
 
 // ---- interpretación de la pregunta -----------------------------------------------
 
-/** Devuelve 'tablero', 'tarima', 'capacidad' o null a partir de texto libre en español. */
+/** Devuelve 'tablero', 'tarima', 'capacidad', 'simula', 'reinicia' o null a partir de texto libre en español. */
 export function intencion(pregunta) {
   const t = pregunta.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (/quita|borra|reinicia|sin simul|solo (los )?reales/.test(t)) return 'reinicia';
+  if (/simul|(llega\w*|entra\w*|hay|agrega\w*|suma\w*) (\w+ )?(mas|nuevos|otros) pedidos|mas tarimas|cuantas tarimas/.test(t)) return 'simula';
   if (/\b(cab\w+|entra\w*)\b/.test(t) && /\bmas\b|llega|cuant/.test(t)) return 'capacidad';
   if (/espacio (libre|disponible)|cuanto (espacio|queda)/.test(t)) return 'capacidad';
   if (/tarima|pallet|palet|acomod|proyect|estiba/.test(t)) return 'tarima';
@@ -79,7 +145,7 @@ async function verTablero() {
   const t = datos.total;
   const quien = datos.hayCliente
     ? `de ${new Set(pedidos.map((p) => p.cliente)).size} clientes`
-    : `en ${new Set(pedidos.map((p) => p.serie)).size} series de folio`;
+    : `en ${new Set(reales.map((p) => p.serie)).size} series de folio` + (datos.simulados ? ` más ${datos.simulados} simulados` : '');
   responde(`Hay ${pedidos.length} pedidos pendientes por procesar ${quien}: ${num(t.lineas)} líneas, ${num(t.piezas)} piezas, ` +
     `${num(t.m3, 2)} m³ y ${num(t.kg, 0)} kg. El más antiguo lleva ${num(datos.diasMax)} días en espera ` +
     `y se necesitan ${cuantos(datos.tarimas, 'tarima')} para surtirlos todos.`);
@@ -87,6 +153,7 @@ async function verTablero() {
     kpi('Volumen', `${num(t.m3, 2)} m³`) + kpi('Peso', `${num(t.kg, 0)} kg`) + kpi('Más antiguo', `${num(datos.diasMax)} días`) +
     kpi('Tarimas necesarias', datos.tarimas);
   const notas = [];
+  if (datos.simulados) notas.push(`Incluye ${datos.simulados} pedidos simulados (folio SIM).`);
   if (!datos.hayCliente) notas.push('El archivo no trae columna de cliente; se muestra la serie del folio. Con una columna «cliente» el tablero agrupa por cliente.');
   if (datos.sinMedidas.length) notas.push(`${datos.sinMedidas.length} líneas sin medidas ni peso (no cuentan en el volumen): ` +
     datos.sinMedidas.map((l) => `${l.sku} del pedido ${l.pedido}`).join(', ') + '.');
@@ -159,6 +226,70 @@ async function verTarima(capacidad = false) {
     (capacidad ? `<br>${r.agregados.length ? `Más por llegar que caben: ${r.agregados.length}` : 'No cabe otro pedido completo'}` : ''), '-28deg 72deg auto');
 }
 
+async function verTarimas(nuevos = [], antes = null) {
+  estado.vista = 'tarimas';
+  $('base-toggle').hidden = false;
+  const { tarimas, sinTarima } = datos.plan;
+  const t = datos.total;
+  let texto = '';
+  if (nuevos.length) {
+    texto = `Simulé la llegada de ${cuantos(nuevos.length, 'pedido')} más, armados con artículos de los pedidos reales. `;
+  }
+  texto += `Ahora hay ${cuantos(pedidos.length, 'pedido')} pendientes (${num(t.piezas)} piezas, ${num(t.m3, 2)} m³, ${num(t.kg, 0)} kg). `;
+  if (antes !== null && tarimas.length > antes) {
+    texto += `Ya no alcanzan ${cuantos(antes, 'tarima')}: se requieren ${tarimas.length}, es decir ${cuantos(tarimas.length - antes, 'tarima')} más. `;
+  } else if (antes !== null) {
+    texto += `Siguen alcanzando ${cuantos(tarimas.length, 'tarima')}: los nuevos pedidos caben en el espacio libre. `;
+  } else {
+    texto += `Se requieren ${cuantos(tarimas.length, 'tarima')}. `;
+  }
+  texto += tarimas.map((r, i) => `Tarima ${i + 1}: ${cuantos(r.dentro.length, 'pedido')}, ${num(r.ocupacion * 100, 0)} %`).join('; ') + '.';
+  if (sinTarima.length) texto += ` ${cuantos(sinTarima.length, 'pedido')} no cabe ni solo en una tarima: ${sinTarima.map((p) => p.id).join(', ')}.`;
+  responde(texto);
+
+  const ultima = tarimas.at(-1);
+  $('kpis').innerHTML = kpi('Tarimas requeridas', tarimas.length,
+    datos.simulados ? `<span>con solo los pedidos reales: ${datos.tarimasReales}</span>` : '', 'hero') +
+    kpi('Pedidos pendientes', pedidos.length) + kpi('De ellos simulados', datos.simulados) + kpi('Piezas', num(t.piezas)) +
+    kpi('Volumen', `${num(t.m3, 2)} m³`) + kpi('Peso', `${num(t.kg, 0)} kg`) +
+    kpi('Libre en la última', `${num(ultima.libreM3, 2)} m³`);
+  nota((datos.simulados ? `Los ${datos.simulados} pedidos con folio SIM son ficticios: se generan al azar (siempre igual) con artículos y medidas de los pedidos reales. ` : '') +
+    `Cada tarima es de ${num(TARIMA.largo / 1000, 2)} × ${num(TARIMA.ancho / 1000, 2)} m, carga hasta ${num(TARIMA.altoCarga / 1000, 2)} m y ${num(TARIMA.pesoMax)} kg; ` +
+    'se llenan en orden de antigüedad con pedidos completos. El acomodo es un plan por capas y no valida aplastamiento ni centro de gravedad.');
+
+  const donde = new Map(tarimas.flatMap((r, i) => r.dentro.map((p) => [p.id, i + 1])));
+  $('detail').innerHTML = `<div class="scroll"><table><thead><tr><th>Tarima</th><th class="n">Pedidos</th><th class="n">Piezas</th><th class="n">m³</th><th class="n">kg</th><th class="n">Altura (m)</th><th>Ocupación</th></tr></thead><tbody>` +
+    tarimas.map((r, i) => `<tr><td>Tarima ${i + 1}</td><td class="n">${r.dentro.length}</td><td class="n">${num(r.piezas)}</td><td class="n">${num(r.m3, 2)}</td>
+      <td class="n">${num(r.kg, 0)}</td><td class="n">${num(r.alto / 1000, 2)}</td>
+      <td><i class="bar" style="background:var(--accent);width:${Math.round(r.ocupacion * 90)}px"></i>${num(r.ocupacion * 100, 0)} %</td></tr>`).join('') +
+    `</tbody></table></div><div class="scroll"><table><thead><tr><th>Pedido</th><th>Folio</th><th>Origen</th><th class="n">Piezas</th><th class="n">m³</th><th>Va en</th></tr></thead><tbody>` +
+    pedidos.map((p) => `<tr><td><i class="sw" style="background:${p.color}"></i>${p.id}</td><td>${p.folio}</td>
+      <td>${p.simulado ? '<span class="tag sim">simulado</span>' : '<span class="tag">WMS</span>'}</td>
+      <td class="n">${num(p.piezas)}</td><td class="n">${m3(p.m3)}</td><td>${donde.has(p.id) ? `Tarima ${donde.get(p.id)}` : 'no cabe'}</td></tr>`).join('') +
+    '</tbody></table></div>';
+
+  muestra(await tarimasCargadas(tarimas, TARIMA, color, { base: $('base').checked }), `${tarimas.length} tarimas con los pedidos acomodados`,
+    `<b>${cuantos(tarimas.length, 'tarima')} ${tarimas.length === 1 ? 'requerida' : 'requeridas'}</b>${cuantos(pedidos.length, 'pedido')}` +
+    (datos.simulados ? ` · ${datos.simulados} simulados` : '') + ` · ${num(t.m3, 2)} m³`, '-24deg 70deg auto');
+}
+
+async function simula() {
+  if (simulados.length >= MAX_SIMULADOS) {
+    await verTarimas();
+    return responde(`Ya hay ${MAX_SIMULADOS} pedidos simulados, que es el tope de esta demo. ${$('reply').textContent}`);
+  }
+  const antes = datos.tarimas;
+  await verTarimas(simulaLlegada(Math.min(LOTE, MAX_SIMULADOS - simulados.length)), antes);
+}
+
+async function reinicia() {
+  const habia = simulados.length;
+  simulados = [];
+  recalcula();
+  await verTablero();
+  if (habia) responde(`Quité los ${cuantos(habia, 'pedido simulado', 'pedidos simulados')}. ${$('reply').textContent}`);
+}
+
 function responde(texto) {
   $('reply').textContent = texto;
   if (estado.voz && 'speechSynthesis' in window) {
@@ -181,7 +312,10 @@ async function pregunta(texto, voz = false) {
   if (que === 'tablero') await verTablero();
   else if (que === 'tarima') await verTarima(false);
   else if (que === 'capacidad') await verTarima(true);
-  else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima o calcular cuántos más caben.');
+  else if (que === 'simula') await simula();
+  else if (que === 'reinicia') await reinicia();
+  else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima, calcular cuántos más caben o simular que llegan más pedidos.');
+  $('quita').hidden = simulados.length === 0;
 }
 
 // ---- eventos ---------------------------------------------------------------------
@@ -201,7 +335,7 @@ $('detail').addEventListener('change', (e) => {
   estado.enTarima = e.target.checked ? [...estado.enTarima, id] : estado.enTarima.filter((k) => k !== id);
   verTarima(false);
 });
-$('base').addEventListener('change', () => verTarima(estado.extra.length > 0 || estado.rechazados.length > 0));
+$('base').addEventListener('change', () => (estado.vista === 'tarimas' ? verTarimas() : verTarima(estado.extra.length > 0 || estado.rechazados.length > 0)));
 
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Reconocedor) {
@@ -233,7 +367,7 @@ $('no-ar').addEventListener('click', (e) => { if (e.target.closest('[data-close]
 
 $('ar').addEventListener('click', () => {
   if (viewer.canActivateAR) return viewer.activateAR();
-  if (/android/i.test(navigator.userAgent)) {
+  if (/android/i.test(navigator.userAgent) && !simulados.length) {
     // Sin WebXR, Scene Viewer necesita un archivo público: se usa la escena guardada del estado inicial.
     const file = new URL(estado.vista === 'tablero' ? 'tablero.glb' : 'tarima.glb', location.href).href;
     const params = new URLSearchParams({ file, mode: 'ar_preferred', title: document.title, resizable: 'false' });

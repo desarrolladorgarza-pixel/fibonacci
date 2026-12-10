@@ -40,10 +40,28 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
     await page.waitForTimeout(800);
     await page.click('[data-q*="más caben"]');
     await page.waitForTimeout(1500);
-    console.log('simulación →', await page.textContent('#reply'));
+    console.log('selección →', await page.textContent('#reply'));
+    for (const paso of ['llegada 1', 'llegada 2']) {
+      await page.fill('#q', 'simula que llegan más pedidos');
+      await page.press('#q', 'Enter');
+      await page.waitForTimeout(2500);
+      console.log(paso, '→', await page.textContent('#reply'));
+      if (out) await page.screenshot({ path: `${out}wms-desk-${paso.replace(' ', '')}.png` });
+    }
+    await page.click('[data-q*="pendientes por procesar"]');
+    await page.waitForTimeout(1500);
+    if (out) await page.screenshot({ path: `${out}wms-desk-tablero-sim.png` });
+    await page.click('#quita');
+    await page.waitForTimeout(1500);
+    console.log('reinicio →', await page.textContent('#reply'));
     if (out) await page.screenshot({ path: `${out}wms-desk-sim.png` });
     console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
-  } else console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  } else {
+    await page.click('[data-q*="Simula"]');
+    await page.waitForTimeout(2500);
+    if (out) await page.screenshot({ path: `${out}wms-phone-llegada.png`, fullPage: true });
+    console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+  }
   await page.close();
 }
 await browser.close(); server.close();

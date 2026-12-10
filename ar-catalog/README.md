@@ -109,12 +109,14 @@ en `catalog/<codigo>/` y apuntarlo en `product.json`.
 
 ## Pedidos pendientes del WMS en AR (`wms/`)
 
-`wms/index.html` responde tres preguntas (por texto, voz o botones) sobre los pedidos
+`wms/index.html` responde cuatro peticiones (por texto, voz o botones) sobre los pedidos
 pendientes y muestra la respuesta en 3D/AR a escala real:
 
 1. **¿Cuántos pedidos están pendientes?** → tablero con indicadores y una barra por pedido.
 2. **Proyéctalos en la tarima** → acomodo por capas, de mayor a menor volumen, con % de ocupación.
 3. **¿Cuántos pedidos más caben?** → prueba los pedidos que no están en la tarima y dice cuáles entran.
+4. **Simula que llegan más pedidos** → agrega 6 pedidos ficticios (folio SIM, con artículos de los
+   pedidos reales), recalcula cuántas tarimas se requieren y las muestra en fila. «Quita los simulados» los borra.
 
 ```bash
 python3 tools/import_orders.py pedidos.xlsx   # Excel del WMS → wms/pedidos.json

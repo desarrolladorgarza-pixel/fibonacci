@@ -3,6 +3,7 @@ import { Glb, Cajas, panel } from './glb.js';
 
 export const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
 export const OTROS = '#8d8d8d';
+export const SIMULADO = '#eb6263'; // pedidos ficticios de la simulación
 const FONDO = '#191919', TINTA = '#efefef', TINTA2 = '#9c9c9c', LINEA = '#303030';
 const FUENTE = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
@@ -56,7 +57,7 @@ function tableroLienzo(d) {
 
   // Tabla: una fila por pedido; la barra compara volumen (misma escala para todas).
   const X = 700, cols = { pedido: X + 36, folio: X + 190, quien: X + 440, fecha: X + 690, dias: X + 930, pzas: X + 1040, bar: X + 1070 };
-  const y0 = 200, alto = 84, barMax = W - 64 - cols.bar - 150;
+  const y0 = 200, alto = Math.min(84, 850 / d.pedidos.length), k = alto / 84, barMax = W - 64 - cols.bar - 150;
   const etiqueta = d.hayCliente ? 'Cliente' : 'Serie';
   [['Pedido', cols.pedido], ['Folio', cols.folio], [etiqueta, cols.quien], ['Registro', cols.fecha]].forEach(([t, x]) =>
     texto(g, t, x, y0, { size: 26, color: TINTA2 }));
@@ -67,19 +68,19 @@ function tableroLienzo(d) {
   d.pedidos.forEach((p, i) => {
     const y = y0 + 30 + i * alto;
     g.fillStyle = LINEA; g.fillRect(X, y, W - 64 - X, 1);
-    const base = y + 54;
+    const base = y + 54 * k;
     g.fillStyle = p.color;
-    g.beginPath(); g.roundRect(X, y + 22, 16, 40, 4); g.fill();
-    texto(g, String(p.id), cols.pedido, base, { size: 32, weight: 600 });
-    texto(g, p.folio, cols.folio, base, { size: 30 });
-    texto(g, d.hayCliente ? (p.cliente ?? 's/d').slice(0, 14) : `Serie ${p.serie}`, cols.quien, base, { size: 30 });
-    texto(g, p.fecha.slice(0, 10), cols.fecha, base, { size: 30, color: TINTA2 });
-    texto(g, num(p.dias), cols.dias, base, { size: 30, align: 'right' });
-    texto(g, num(p.piezas), cols.pzas, base, { size: 30, align: 'right' });
+    g.beginPath(); g.roundRect(X, y + 22 * k, 16, 40 * k, 4); g.fill();
+    texto(g, String(p.id), cols.pedido, base, { size: 32 * k, weight: 600 });
+    texto(g, p.folio, cols.folio, base, { size: 30 * k });
+    texto(g, d.hayCliente ? (p.cliente ?? 's/d').slice(0, 14) : p.simulado ? 'Simulado' : `Serie ${p.serie}`, cols.quien, base, { size: 30 * k });
+    texto(g, p.fecha.slice(0, 10), cols.fecha, base, { size: 30 * k, color: TINTA2 });
+    texto(g, num(p.dias), cols.dias, base, { size: 30 * k, align: 'right' });
+    texto(g, num(p.piezas), cols.pzas, base, { size: 30 * k, align: 'right' });
     const w = Math.max(3, (p.m3 / max) * barMax);
     g.fillStyle = p.color;
-    g.beginPath(); g.roundRect(cols.bar, y + 24, w, 36, [0, 4, 4, 0]); g.fill();
-    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), cols.bar + w + 14, base, { size: 28 });
+    g.beginPath(); g.roundRect(cols.bar, y + 24 * k, w, 36 * k, [0, 4, 4, 0]); g.fill();
+    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), cols.bar + w + 14, base, { size: 28 * k });
   });
   const pie = d.hayCliente
     ? 'Volumen y peso calculados con las medidas por pieza del WMS.'
@@ -94,8 +95,9 @@ function repisaLienzo(d, paso) {
   texto(g, 'Volumen por pedido (m³) · del más antiguo al más reciente', 40, H - 28, { size: 26, color: TINTA2 });
   d.pedidos.forEach((p, i) => {
     const x = (i + 0.5) * paso * 1000 + (W - d.pedidos.length * paso * 1000) / 2;
-    texto(g, String(p.id), x, 330, { size: 30, weight: 600, align: 'center' });
-    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), x, 372, { size: 28, color: TINTA2, align: 'center' });
+    const k = paso / 0.15;
+    texto(g, String(p.id), x, 330, { size: 30 * k, weight: 600, align: 'center' });
+    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), x, 330 + 42 * k, { size: 28 * k, color: TINTA2, align: 'center' });
   });
   return canvas;
 }
@@ -103,7 +105,8 @@ function repisaLienzo(d, paso) {
 /** Tablero estratégico: panel con indicadores y una barra 3D por pedido. Mide 1.6 × 0.5 × 1.85 m. */
 export async function tablero(d) {
   const glb = new Glb();
-  const ancho = 1.6, fondo = 0.5, mesa = 0.6, paso = 0.15, barraMax = 0.3;
+  const ancho = 1.6, fondo = 0.5, mesa = 0.6, barraMax = 0.3;
+  const paso = Math.min(0.15, 1.5 / d.pedidos.length);
   const mueble = new Cajas().add([-ancho / 2, 0, -fondo / 2], [ancho, mesa - 0.002, fondo]);
   mueble.add([-ancho / 2, mesa, -fondo / 2 - 0.02], [ancho, 1.25, 0.02]); // respaldo del panel
   glb.mesh({ name: 'Mueble', material: glb.material({ name: 'Mueble', color: lineal('#22262b'), roughness: 0.6 }), ...mueble });
@@ -120,7 +123,7 @@ export async function tablero(d) {
     const x = (i + 0.5 - d.pedidos.length / 2) * paso;
     const h = Math.max(0.004, (p.m3 / max) * barraMax);
     if (!porColor.has(p.color)) porColor.set(p.color, new Cajas());
-    porColor.get(p.color).add([x - 0.045, mesa, -0.19], [0.09, h, 0.09]);
+    porColor.get(p.color).add([x - paso * 0.3, mesa, -0.19], [paso * 0.6, h, 0.09]);
   });
   for (const [color, cajas] of porColor) {
     glb.mesh({ name: `Barras ${color}`, material: glb.material({ name: `Barras ${color}`, color: lineal(color), roughness: 0.5 }), ...cajas });
@@ -128,10 +131,10 @@ export async function tablero(d) {
   return glb.build();
 }
 
-function letreroLienzo(r, tarima) {
+function letreroLienzo(r, tarima, titulo) {
   const W = 1200, H = 420;
   const [canvas, g] = lienzo(W, H);
-  texto(g, `TARIMA ${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m · carga hasta ${num(tarima.altoCarga / 1000, 2)} m`, 48, 70, { size: 30, color: TINTA2, weight: 600 });
+  texto(g, `${titulo ?? 'TARIMA'} · ${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m · carga hasta ${num(tarima.altoCarga / 1000, 2)} m`, 48, 70, { size: 30, color: TINTA2, weight: 600 });
   texto(g, `${num(r.ocupacion * 100, 0)} %`, 48, 250, { size: 190, weight: 700 });
   texto(g, 'ocupado', 48, 310, { size: 40, color: TINTA2 });
   // Medidor: fracción del volumen útil ocupada por producto.
@@ -152,18 +155,33 @@ function letreroLienzo(r, tarima) {
  * color de cada pedido. Con `base: false` la carga arranca en el piso, para proyectarla
  * sobre una tarima real.
  */
-export async function tarimaCargada(r, tarima, color, { base = true } = {}) {
+export async function tarimaCargada(r, tarima, color, opciones) {
+  return tarimasCargadas([r], tarima, color, opciones);
+}
+
+/** Varias tarimas en fila, separadas por un pasillo de 0.4 m, cada una con su letrero. */
+export async function tarimasCargadas(lista, tarima, color, { base = true } = {}) {
   const glb = new Glb();
+  const paso = tarima.largo / 1000 + 0.4;
+  for (let i = 0; i < lista.length; i++) {
+    const titulo = lista.length > 1 ? `TARIMA ${i + 1} DE ${lista.length}` : null;
+    await agregaTarima(glb, lista[i], tarima, color, { base, titulo, dx: (i - (lista.length - 1) / 2) * paso, n: i + 1 });
+  }
+  return glb.build();
+}
+
+async function agregaTarima(glb, r, tarima, color, { base, titulo, dx, n }) {
   const L = tarima.largo / 1000, A = tarima.ancho / 1000, y0 = base ? tarima.altoBase / 1000 : 0;
+  const X = dx - L / 2; // borde izquierdo de esta tarima
   if (base) {
     const madera = new Cajas();
-    for (let i = 0; i < 7; i++) madera.add([-L / 2, y0 - 0.022, -A / 2 + i * ((A - 0.1) / 6)], [L, 0.022, 0.1]);
-    for (const x of [-L / 2, -0.05, L / 2 - 0.1]) {
+    for (let i = 0; i < 7; i++) madera.add([X, y0 - 0.022, -A / 2 + i * ((A - 0.1) / 6)], [L, 0.022, 0.1]);
+    for (const x of [X, dx - 0.05, dx + L / 2 - 0.1]) {
       madera.add([x, y0 - 0.044, -A / 2], [0.1, 0.022, A]);
       for (const z of [-A / 2, -0.0725, A / 2 - 0.145]) madera.add([x, 0.022, z], [0.1, y0 - 0.066, 0.145]);
     }
-    for (const z of [-A / 2, -0.05, A / 2 - 0.1]) madera.add([-L / 2, 0, z], [L, 0.022, 0.1]);
-    glb.mesh({ name: 'Tarima', material: glb.material({ name: 'Tarima', color: lineal('#b98d5a'), roughness: 0.9 }), ...madera });
+    for (const z of [-A / 2, -0.05, A / 2 - 0.1]) madera.add([X, 0, z], [L, 0.022, 0.1]);
+    glb.mesh({ name: `Tarima ${n}`, material: glb.material({ name: `Tarima ${n}`, color: lineal('#b98d5a'), roughness: 0.9 }), ...madera });
   }
 
   const porPedido = new Map();
@@ -171,7 +189,7 @@ export async function tarimaCargada(r, tarima, color, { base = true } = {}) {
   const g = 0.001; // 1 mm de holgura visual entre cajas
   for (const c of r.plan.cajas) {
     if (!porPedido.has(c.pedido)) porPedido.set(c.pedido, new Cajas());
-    const min = [c.x / 1000 - L / 2 + g, y0 + c.z / 1000, c.y / 1000 - A / 2 + g];
+    const min = [c.x / 1000 + X + g, y0 + c.z / 1000, c.y / 1000 - A / 2 + g];
     const size = [c.w / 1000 - 2 * g, c.h / 1000 - g, c.d / 1000 - 2 * g];
     porPedido.get(c.pedido).add(min, size);
     aristas.add(min, size);
@@ -183,12 +201,11 @@ export async function tarimaCargada(r, tarima, color, { base = true } = {}) {
   if (!aristas.vacio) glb.mesh({ name: 'Aristas', material: tinta, positions: aristas.linePositions, indices: aristas.lineIndices, lineas: true });
 
   // Contorno del volumen útil (largo × ancho × altura máxima de carga).
-  const limite = new Cajas().add([-L / 2, y0, -A / 2], [L, tarima.altoCarga / 1000, A]);
+  const limite = new Cajas().add([X, y0, -A / 2], [L, tarima.altoCarga / 1000, A]);
   glb.mesh({ name: 'Volumen útil', material: glb.material({ name: 'Volumen útil', color: [0.55, 0.75, 1] }), positions: limite.linePositions, indices: limite.lineIndices, lineas: true });
 
   const w = 1.0, h = (w * 420) / 1200, y = y0 + tarima.altoCarga / 1000 + 0.06, z = -A / 2;
-  const imagen = glb.material({ name: 'Letrero', png: await png(letreroLienzo(r, tarima)), luz: true });
-  glb.mesh({ name: 'Letrero', material: imagen, ...panel([-w / 2, y, z], [w, 0, 0], [0, h, 0]) });
-  glb.mesh({ name: 'Letrero reverso', material: imagen, ...panel([w / 2, y, z - 0.004], [-w, 0, 0], [0, h, 0]) });
-  return glb.build();
+  const imagen = glb.material({ name: 'Letrero', png: await png(letreroLienzo(r, tarima, titulo)), luz: true });
+  glb.mesh({ name: 'Letrero', material: imagen, ...panel([dx - w / 2, y, z], [w, 0, 0], [0, h, 0]) });
+  glb.mesh({ name: 'Letrero reverso', material: imagen, ...panel([dx + w / 2, y, z - 0.004], [-w, 0, 0], [0, h, 0]) });
 }
