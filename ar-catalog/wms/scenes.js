@@ -47,12 +47,9 @@ const pieza = (nombre) => unaVez(`pieza ${nombre}`, async () => {
   };
 });
 
-const imagen = (archivo) => unaVez(`img ${archivo}`, () => new Promise((ok, falla) => {
-  const img = new Image();
-  img.onload = () => ok(img);
-  img.onerror = () => falla(new Error(`No se pudo cargar ${archivo}`));
-  img.src = new URL(archivo, ASSETS);
-}));
+// Las imágenes se piden con fetch (no con <img>): el hosting puede servirlas desde otro
+// dominio y un <img> así «mancha» el lienzo y el navegador ya no deja exportarlo.
+const imagen = (archivo) => unaVez(`img ${archivo}`, async () => createImageBitmap(new Blob([await bytes(archivo)], { type: 'image/png' })));
 
 // ---- dibujo ----------------------------------------------------------------------
 

@@ -358,11 +358,16 @@ async function pregunta(texto, voz = false) {
   estado.voz = voz;
   const que = intencion(texto);
   for (const b of $('chips').children) b.setAttribute('aria-pressed', String(intencion(b.dataset.q) === que));
-  if (que === 'tablero') await verTablero();
-  else if (que === 'tarima') await verTarima(false);
-  else if (que === 'capacidad') await verTarima(true);
-  else if (que === 'simula') await simula();
-  else if (que === 'reinicia') await reinicia();
+  try {
+    if (que === 'tablero') await verTablero();
+    else if (que === 'tarima') await verTarima(false);
+    else if (que === 'capacidad') await verTarima(true);
+    else if (que === 'simula') await simula();
+    else if (que === 'reinicia') await reinicia();
+  } catch (error) {
+    console.error(error);
+    nota(`No se pudo dibujar la escena 3D (${error.message}). Recarga la página; si sigue igual, revisa la conexión.`);
+  }
   else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima, calcular cuántos más caben o simular que llegan más pedidos.');
   $('quita').hidden = simulados.length === 0;
 }
