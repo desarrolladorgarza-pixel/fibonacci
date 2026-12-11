@@ -13,7 +13,9 @@ let datos, pedidos;
 let fuente, reales, simulados = [];
 
 async function cargaDatos() {
-  const [pedidosWms, marcas] = await Promise.all(['pedidos.json', 'marcas.json'].map(async (f) => (await fetch(f)).json()));
+  // En la versión de un solo archivo (tools/build-single.mjs) los datos ya vienen en la página.
+  const lee = async (f) => window.__WMS__?.[f] ?? (await fetch(f)).json();
+  const [pedidosWms, marcas] = await Promise.all(['pedidos.json', 'marcas.json'].map(lee));
   fuente = pedidosWms;
   for (const p of fuente.pedidos) for (const l of p.lineas) l.marca = marcas[l.sku] ?? null; // marca del catálogo
   reales = fuente.pedidos.map(prepara);

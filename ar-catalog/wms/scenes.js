@@ -32,6 +32,7 @@ const unaVez = (clave, crea) => cache.get(clave) ?? cache.set(clave, crea()).get
 // Todas las piezas viajan en un solo archivo de texto (tools/pack-assets.mjs): el hosting
 // lo sirve desde el mismo dominio que la página, sin depender de un segundo servidor.
 const paquete = () => unaVez('paquete', async () => {
+  if (window.__WMS__?.['assets.json']) return window.__WMS__['assets.json'];
   const res = await fetch(new URL('./assets.json', import.meta.url));
   if (!res.ok) throw new Error('no se pudieron descargar las texturas');
   return res.json();
