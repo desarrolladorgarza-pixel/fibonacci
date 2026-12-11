@@ -364,11 +364,11 @@ async function pregunta(texto, voz = false) {
     else if (que === 'capacidad') await verTarima(true);
     else if (que === 'simula') await simula();
     else if (que === 'reinicia') await reinicia();
+    else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima, calcular cuántos más caben o simular que llegan más pedidos.');
   } catch (error) {
     console.error(error);
     nota(`No se pudo dibujar la escena 3D (${error.message}). Recarga la página; si sigue igual, revisa la conexión.`);
   }
-  else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima, calcular cuántos más caben o simular que llegan más pedidos.');
   $('quita').hidden = simulados.length === 0;
 }
 
