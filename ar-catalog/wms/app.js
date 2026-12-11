@@ -467,7 +467,7 @@ $('centra').addEventListener('click', () => {
 function sinAr(texto) {
   $('no-ar-text').textContent = texto;
   const qr = window.qrcode(0, 'M');
-  qr.addData(location.href);
+  qr.addData(window.__WMS__?.url ?? location.href); // el archivo local apunta a la versión publicada
   qr.make();
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   $('no-ar').showModal();
@@ -494,9 +494,14 @@ $('ar').addEventListener('click', () => {
       `action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href)};end;`;
     return;
   }
-  sinAr(window.isSecureContext
-    ? 'Este dispositivo o navegador no tiene realidad aumentada. Escanea el código con un teléfono Android (Chrome) o un iPhone (Safari) y párate frente a la tarima.'
-    : 'La realidad aumentada necesita que la página se sirva por HTTPS.');
+  const enTelefono = 'Escanea el código con un teléfono Android (Chrome) o un iPhone (Safari) y párate frente a la tarima.';
+  if (window.__WMS__?.url && !window.isSecureContext) {
+    sinAr(`La realidad aumentada usa la cámara de un teléfono. ${enTelefono} Abre la misma vista, lista para AR.`);
+  } else if (window.isSecureContext) {
+    sinAr(`Este dispositivo o navegador no tiene realidad aumentada. ${enTelefono}`);
+  } else {
+    sinAr('La realidad aumentada necesita que la página se sirva por HTTPS.');
+  }
 });
 
 await cargaDatos();

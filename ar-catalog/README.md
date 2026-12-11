@@ -129,10 +129,7 @@ node tools/build-wms.mjs --save               # prueba la página y guarda table
 - `tools/blender_wms.py --logos <carpeta>`: hornea en Blender (Cycles) la tarima de madera, el
   mueble de la pantalla y el cartón de cada marca con su logotipo → `wms/assets/`. La escena
   se arma con esas piezas y una animación que carga cada tarima capa por capa.
-- `wms/fonts.css`: Barlow y Barlow Condensed (SIL OFL 1.1) incrustadas; `wms/styles.css` usa la
-  cinta amarilla de andén para lo activo y el azul solo para datos.
-- `node tools/build-single.mjs`: empaqueta todo en `dist/pedidos-ar.html`, un solo archivo que se abre
-  con doble clic sin servidor ni internet (vista 3D; la AR con cámara necesita HTTPS).
+- `wms/styles.css`: letra y colores de ciosa.com (Swiss 721 / Helvetica, naranja #ff8300 y grises).
 - `tools/pack-assets.mjs`: junta `wms/assets/*` en `wms/assets.json` (base64), que es lo que lee la
   página; córrelo después de `blender_wms.py`.
 - `tools/fetch_brands.mjs`: consulta en el catálogo la marca de cada artículo → `wms/marcas.json`.

@@ -13,8 +13,9 @@ export const MARCAS = {
 };
 export const marcaDe = (nombre) => MARCAS[nombre] ?? { clave: 'generica', nombre: 'Otras marcas' };
 
-const FONDO = '#0d1013', TARJETA = '#171b20', TINTA = '#f2f4f6', TINTA2 = '#9aa4ae', LINEA = '#2a3138', AZUL = '#338ced';
-const FUENTE = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+// Pantalla en los colores de Ciosa: grises oscuros y el naranja institucional para los datos.
+const FONDO = '#1f1f1f', TARJETA = '#2d2d2d', TINTA = '#ffffff', TINTA2 = '#b5b5b5', LINEA = '#474747', AZUL = '#ff8300';
+const FUENTE = "'Swiss721BT-Roman', 'Swiss 721 BT', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 const lineal = (hex) => [1, 3, 5].map((i) => {
   const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -208,15 +209,15 @@ export async function tablero(d) {
 
 function letreroLienzo(r, tarima, titulo) {
   const W = 1200, H = 700;
-  const [canvas, g] = lienzo(W, H, '#f4f2ec');
-  const tinta = '#16191d', gris = '#5d6670';
+  const [canvas, g] = lienzo(W, H, '#ffffff');
+  const tinta = '#2d2d2d', gris = '#5f5f5f';
   g.fillStyle = tinta; g.fillRect(0, 0, W, 110);
   texto(g, titulo, 44, 74, { size: 46, color: '#ffffff', weight: 700, espacio: 2 });
-  texto(g, `${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m`, W - 44, 74, { size: 34, color: '#c9d0d6', align: 'right' });
+  texto(g, `${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m`, W - 44, 74, { size: 34, color: '#d4d4d4', align: 'right' });
   texto(g, `${num(r.ocupacion * 100, 0)} %`, 44, 370, { size: 250, color: tinta, weight: 700 });
   texto(g, 'ocupado', 52, 436, { size: 48, color: gris });
-  g.fillStyle = '#d9d5cb'; g.beginPath(); g.roundRect(44, 480, W - 88, 34, 17); g.fill();
-  g.fillStyle = '#1f6fd0'; g.beginPath(); g.roundRect(44, 480, Math.max(34, (W - 88) * Math.min(1, r.ocupacion)), 34, 17); g.fill();
+  g.fillStyle = '#e3e3e3'; g.beginPath(); g.roundRect(44, 480, W - 88, 34, 17); g.fill();
+  g.fillStyle = '#ff8300'; g.beginPath(); g.roundRect(44, 480, Math.max(34, (W - 88) * Math.min(1, r.ocupacion)), 34, 17); g.fill();
   const datos = [[num(r.dentro.length), r.dentro.length === 1 ? 'pedido' : 'pedidos'], [num(r.piezas), 'piezas'],
     [num(r.kg, 0), 'kg'], [num(r.alto / 1000, 2), 'm de altura']];
   datos.forEach(([valor, unidad], i) => {
