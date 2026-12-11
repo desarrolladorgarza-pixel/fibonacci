@@ -78,6 +78,23 @@ model-viewer {
   font-size: 14px; line-height: 1.35;
 }
 #hud b { font-size: 20px; display: block; }
+/* Dentro de la sesión AR el botón de salir ocupa la esquina: el resumen baja un poco. */
+model-viewer[ar-status='session-started'] #hud,
+model-viewer[ar-status='object-placed'] #hud { top: 64px; }
+#fichas {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 8px; overflow-x: auto; touch-action: pan-x;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(17 20 24 / 0.82) 45%);
+}
+#fichas button {
+  flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border-radius: 999px; background: rgb(25 29 34 / 0.94); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+#fichas small { margin-left: 8px; color: var(--muted); font-size: 12px; }
+#fichas button[aria-pressed='true'] { border-color: var(--accent); }
+#fichas button[aria-pressed='false'] { opacity: 0.6; text-decoration: line-through; }
+#fichas button[aria-pressed='false'] .sw { background: transparent !important; outline: 1px solid var(--muted); }
 .dock { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .dock label { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--muted); }
 .dock input { width: 20px; height: 20px; accent-color: var(--accent); }

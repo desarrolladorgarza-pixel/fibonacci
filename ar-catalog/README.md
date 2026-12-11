@@ -133,3 +133,5 @@ node tools/build-wms.mjs --save               # prueba la página y guarda table
   Cada caja lleva el cartón de su marca y una etiqueta del color de su pedido.
 - Si el Excel trae una columna `cliente`, el tablero agrupa por cliente; si no, por serie de folio.
 - En AR, apaga «Tarima virtual» para proyectar solo la carga sobre una tarima real.
+- Sobre la escena hay una fila de pedidos: al tocar uno se quita o regresa y la carga se reacomoda
+  al momento. En Android (WebXR) la fila sigue visible dentro de la sesión AR; en iPhone (Quick Look) no.

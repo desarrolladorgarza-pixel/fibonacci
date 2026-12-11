@@ -49,6 +49,10 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
       console.log(paso, '→', await page.textContent('#reply'));
       if (out) await page.screenshot({ path: `${out}wms-desk-${paso.replace(' ', '')}.png` });
     }
+    await page.evaluate(() => document.querySelector('#fichas [data-pedido="201194"]').click());
+    await page.waitForTimeout(3000);
+    console.log('quitar en escena →', await page.textContent('#reply'));
+    if (out) await page.screenshot({ path: `${out}wms-desk-quitar.png` });
     await page.click('[data-q*="pendientes por procesar"]');
     await page.waitForTimeout(1500);
     if (out) await page.screenshot({ path: `${out}wms-desk-tablero-sim.png` });
@@ -60,6 +64,9 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
   } else {
     await page.click('[data-q*="Simula"]');
     await page.waitForTimeout(14000);
+    await page.evaluate(() => document.querySelector('#fichas [data-pedido="114915"]').click());
+    await page.waitForTimeout(3000);
+    console.log('phone quitar →', await page.textContent('#reply'));
     if (out) await page.screenshot({ path: `${out}wms-phone-llegada.png`, fullPage: true });
     console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   }
