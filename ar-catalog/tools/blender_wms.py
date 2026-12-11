@@ -297,9 +297,9 @@ def build_pallet(samples: int) -> None:
 
     round_edges(boards, 0.003)
     unwrap(boards)
-    color = bake(boards, "DIFFUSE", 2048, 4, False, (0.4, 0.28, 0.15, 1))
-    shade = bake(boards, "AO", 2048, samples, True, (1, 1, 1, 1))
-    normal = bake(boards, "NORMAL", 2048, 4, True, (0.5, 0.5, 1, 1))
+    color = bake(boards, "DIFFUSE", 1024, 4, False, (0.4, 0.28, 0.15, 1))
+    shade = bake(boards, "AO", 1024, samples, True, (1, 1, 1, 1))
+    normal = bake(boards, "NORMAL", 1024, 4, True, (0.5, 0.5, 1, 1))
     save_jpeg(srgb(color) * (0.35 + 0.65 * shade), OUT / "tarima.jpg")
     save_jpeg(normal, OUT / "tarima-n.jpg", 92)
     export_mesh(boards, "tarima")

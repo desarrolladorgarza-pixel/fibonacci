@@ -15,7 +15,6 @@ export const marcaDe = (nombre) => MARCAS[nombre] ?? { clave: 'generica', nombre
 
 const FONDO = '#0d1013', TARJETA = '#171b20', TINTA = '#f2f4f6', TINTA2 = '#9aa4ae', LINEA = '#2a3138', AZUL = '#338ced';
 const FUENTE = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-const ASSETS = new URL('./assets/', import.meta.url);
 
 const lineal = (hex) => [1, 3, 5].map((i) => {
   const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -30,10 +29,21 @@ const m3 = (v) => num(v, v < 0.01 ? 4 : 2);
 const cache = new Map();
 const unaVez = (clave, crea) => cache.get(clave) ?? cache.set(clave, crea()).get(clave);
 
+// Todas las piezas viajan en un solo archivo de texto (tools/pack-assets.mjs): el hosting
+// lo sirve desde el mismo dominio que la página, sin depender de un segundo servidor.
+const paquete = () => unaVez('paquete', async () => {
+  const res = await fetch(new URL('./assets.json', import.meta.url));
+  if (!res.ok) throw new Error('no se pudieron descargar las texturas');
+  return res.json();
+});
+
 const bytes = (archivo) => unaVez(archivo, async () => {
-  const res = await fetch(new URL(archivo, ASSETS));
-  if (!res.ok) throw new Error(`No se pudo cargar ${archivo}`);
-  return new Uint8Array(await res.arrayBuffer());
+  const b64 = (await paquete())[archivo];
+  if (!b64) throw new Error(`falta ${archivo} en assets.json`);
+  const texto = atob(b64);
+  const out = new Uint8Array(texto.length);
+  for (let i = 0; i < texto.length; i++) out[i] = texto.charCodeAt(i);
+  return out;
 });
 
 /** Malla exportada por Blender: posición, normal, UV e índices en un solo archivo. */

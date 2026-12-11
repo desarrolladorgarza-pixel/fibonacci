@@ -129,6 +129,8 @@ node tools/build-wms.mjs --save               # prueba la página y guarda table
 - `tools/blender_wms.py --logos <carpeta>`: hornea en Blender (Cycles) la tarima de madera, el
   mueble de la pantalla y el cartón de cada marca con su logotipo → `wms/assets/`. La escena
   se arma con esas piezas y una animación que carga cada tarima capa por capa.
+- `tools/pack-assets.mjs`: junta `wms/assets/*` en `wms/assets.json` (base64), que es lo que lee la
+  página; córrelo después de `blender_wms.py`.
 - `tools/fetch_brands.mjs`: consulta en el catálogo la marca de cada artículo → `wms/marcas.json`.
   Cada caja lleva el cartón de su marca y una etiqueta del color de su pedido.
 - Si el Excel trae una columna `cliente`, el tablero agrupa por cliente; si no, por serie de folio.
