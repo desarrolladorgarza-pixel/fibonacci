@@ -37,7 +37,7 @@ function grupos(pedidos) {
     for (const l of p.lineas) {
       const vol = l.mm[0] * l.mm[1] * l.mm[2];
       if (!(vol > 0) || l.cant <= 0) continue;
-      out.push({ pedido: p.id, sku: l.sku, desc: l.desc, mm: l.mm, kg: l.kg, vol, quedan: l.cant });
+      out.push({ pedido: p.id, sku: l.sku, marca: l.marca, desc: l.desc, mm: l.mm, kg: l.kg, vol, quedan: l.cant });
     }
   }
   // Mayor volumen primero; a igual volumen, mismo artículo junto.
@@ -77,7 +77,7 @@ function llenaCapa(pend, quedan, tarima, z, capaH) {
       for (let j = 0; j < mejor.ny && q[i] > 0; j++) {
         for (let k = 0; k < mejor.nz && q[i] > 0; k++) {
           cajas.push({
-            pedido: g.pedido, sku: g.sku,
+            pedido: g.pedido, sku: g.sku, marca: g.marca,
             x, y: y + j * mejor.d, z: z + k * mejor.h,
             w: mejor.w, d: mejor.d, h: mejor.h, kg: g.kg,
           });
@@ -99,7 +99,7 @@ export function acomoda(pedidos, tarima = TARIMA) {
   const pend = grupos(pedidos);
   let quedan = pend.map((g) => g.quedan);
   const cajas = [];
-  let z = 0;
+  let z = 0, capas = 0;
   while (z < tarima.altoCarga) {
     const libre = tarima.altoCarga - z;
     // Alturas candidatas: las medidas de las piezas más grandes que quedan.
@@ -121,13 +121,15 @@ export function acomoda(pedidos, tarima = TARIMA) {
       if (!mejor || capa.densidad > mejor.densidad) mejor = capa;
     }
     if (!mejor) break;
+    for (const c of mejor.cajas) c.capa = capas; // capa a la que pertenece, de abajo hacia arriba
+    capas++;
     cajas.push(...mejor.cajas);
     quedan = mejor.q;
     z += mejor.tope;
   }
   const fuera = new Map();
   pend.forEach((g, i) => { if (quedan[i] > 0) fuera.set(g.pedido, (fuera.get(g.pedido) || 0) + quedan[i]); });
-  return { cajas, fuera, alto: z, faltan: quedan.reduce((s, n) => s + Math.max(n, 0), 0) };
+  return { cajas, fuera, alto: z, capas, faltan: quedan.reduce((s, n) => s + Math.max(n, 0), 0) };
 }
 
 function metricas(plan, tarima) {

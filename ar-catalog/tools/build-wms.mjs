@@ -22,15 +22,16 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
     const loaded = page.evaluate(() => new Promise((ok) => document.getElementById('viewer').addEventListener('load', ok, { once: true })));
     await page.press('#q', 'Enter');
     await loaded;
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(key === 'tablero' ? 1200 : 5000);
     console.log(name, key, '→', await page.textContent('#reply'));
     if (out) await page.screenshot({ path: `${out}wms-${name}-${key}.png`, fullPage: name === 'phone' });
-    if (save && name === 'desk' && key !== 'capacidad') {
-      const b64 = await page.evaluate(async () => {
-        const buf = new Uint8Array(await (await fetch(window.wms.estado.url)).arrayBuffer());
-        let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-        return btoa(s);
-      });
+  }
+  if (save && name === 'desk') {
+    const escenas = await page.evaluate(async () => {
+      const b64 = (buf) => { let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+      return Object.entries(await window.wms.estaticas()).map(([k, v]) => [k, b64(v)]);
+    });
+    for (const [key, b64] of escenas) {
       fs.writeFileSync(`${ROOT}/wms/${key}.glb`, Buffer.from(b64, 'base64'));
       console.log('guardado', key + '.glb', Buffer.from(b64, 'base64').length);
     }
@@ -44,7 +45,7 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
     for (const paso of ['llegada 1', 'llegada 2']) {
       await page.fill('#q', 'simula que llegan más pedidos');
       await page.press('#q', 'Enter');
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(14000);
       console.log(paso, '→', await page.textContent('#reply'));
       if (out) await page.screenshot({ path: `${out}wms-desk-${paso.replace(' ', '')}.png` });
     }
@@ -58,7 +59,7 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
     console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   } else {
     await page.click('[data-q*="Simula"]');
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(14000);
     if (out) await page.screenshot({ path: `${out}wms-phone-llegada.png`, fullPage: true });
     console.log('overflow', await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   }

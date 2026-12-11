@@ -126,5 +126,10 @@ node tools/build-wms.mjs --save               # prueba la página y guarda table
 - `wms/packing.js`: acomodo (tarima 1.20 × 1.00 m, 1.50 m de carga, 1 000 kg; se cambia en `TARIMA`).
   Es un plan aproximado: no valida aplastamiento ni centro de gravedad.
 - `wms/glb.js` + `wms/scenes.js`: generan el GLB en el navegador, sin dependencias.
+- `tools/blender_wms.py --logos <carpeta>`: hornea en Blender (Cycles) la tarima de madera, el
+  mueble de la pantalla y el cartón de cada marca con su logotipo → `wms/assets/`. La escena
+  se arma con esas piezas y una animación que carga cada tarima capa por capa.
+- `tools/fetch_brands.mjs`: consulta en el catálogo la marca de cada artículo → `wms/marcas.json`.
+  Cada caja lleva el cartón de su marca y una etiqueta del color de su pedido.
 - Si el Excel trae una columna `cliente`, el tablero agrupa por cliente; si no, por serie de folio.
 - En AR, apaga «Tarima virtual» para proyectar solo la carga sobre una tarima real.

@@ -1,11 +1,21 @@
-// Escenas GLB del tablero de pedidos y de la tarima cargada (solo navegador: usa <canvas>).
-import { Glb, Cajas, panel } from './glb.js';
+// Escenas GLB del tablero de pedidos y de las tarimas cargadas (solo navegador: usa <canvas>).
+// La tarima, el mueble de la pantalla y el cartón de las cajas vienen horneados de Blender
+// (tools/blender_wms.py → wms/assets); aquí se arma la escena de cada respuesta.
+import { Glb, Cajas, Placas, panel } from './glb.js';
 
 export const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
 export const OTROS = '#8d8d8d';
 export const SIMULADO = '#eb6263'; // pedidos ficticios de la simulación
-const FONDO = '#191919', TINTA = '#efefef', TINTA2 = '#9c9c9c', LINEA = '#303030';
+export const MARCAS = {
+  'TOTAL PARTS': { clave: 'totalparts', nombre: 'Total Parts' },
+  INJETECH: { clave: 'injetech', nombre: 'Injetech' },
+  DYNAMIK: { clave: 'dynamik', nombre: 'Dynamik' },
+};
+export const marcaDe = (nombre) => MARCAS[nombre] ?? { clave: 'generica', nombre: 'Otras marcas' };
+
+const FONDO = '#0d1013', TARJETA = '#171b20', TINTA = '#f2f4f6', TINTA2 = '#9aa4ae', LINEA = '#2a3138', AZUL = '#338ced';
 const FUENTE = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const ASSETS = new URL('./assets/', import.meta.url);
 
 const lineal = (hex) => [1, 3, 5].map((i) => {
   const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -13,199 +23,331 @@ const lineal = (hex) => [1, 3, 5].map((i) => {
 });
 
 export const num = (n, d = 0) => n.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
+const m3 = (v) => num(v, v < 0.01 ? 4 : 2);
+
+// ---- piezas horneadas ------------------------------------------------------------
+
+const cache = new Map();
+const unaVez = (clave, crea) => cache.get(clave) ?? cache.set(clave, crea()).get(clave);
+
+const bytes = (archivo) => unaVez(archivo, async () => {
+  const res = await fetch(new URL(archivo, ASSETS));
+  if (!res.ok) throw new Error(`No se pudo cargar ${archivo}`);
+  return new Uint8Array(await res.arrayBuffer());
+});
+
+/** Malla exportada por Blender: posición, normal, UV e índices en un solo archivo. */
+const pieza = (nombre) => unaVez(`pieza ${nombre}`, async () => {
+  const [meta, bin] = await Promise.all([bytes(`${nombre}.json`), bytes(`${nombre}.bin`)]);
+  const { vertices: n, indices } = JSON.parse(new TextDecoder().decode(meta));
+  const f = new Float32Array(bin.buffer, bin.byteOffset, n * 8);
+  return {
+    positions: f.subarray(0, n * 3), normals: f.subarray(n * 3, n * 6), uvs: f.subarray(n * 6, n * 8),
+    indices: new Uint32Array(bin.buffer, bin.byteOffset + n * 32, indices),
+  };
+});
+
+const imagen = (archivo) => unaVez(`img ${archivo}`, () => new Promise((ok, falla) => {
+  const img = new Image();
+  img.onload = () => ok(img);
+  img.onerror = () => falla(new Error(`No se pudo cargar ${archivo}`));
+  img.src = new URL(archivo, ASSETS);
+}));
+
+// ---- dibujo ----------------------------------------------------------------------
 
 async function png(canvas) {
   const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-function lienzo(w, h) {
+function lienzo(w, h, fondo = FONDO) {
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const g = canvas.getContext('2d');
-  g.fillStyle = FONDO; g.fillRect(0, 0, w, h);
+  g.fillStyle = fondo; g.fillRect(0, 0, w, h);
   g.textBaseline = 'alphabetic';
   return [canvas, g];
 }
 
-function texto(g, str, x, y, { size = 32, color = TINTA, weight = 400, align = 'left' } = {}) {
+function texto(g, str, x, y, { size = 32, color = TINTA, weight = 400, align = 'left', espacio = 0 } = {}) {
   g.font = `${weight} ${size}px ${FUENTE}`;
+  g.letterSpacing = `${espacio}px`;
   g.fillStyle = color; g.textAlign = align;
   g.fillText(str, x, y);
+  g.letterSpacing = '0px';
 }
 
-function tableroLienzo(d) {
-  const W = 2048, H = 1152;
+function tarjeta(g, x, y, w, h, titulo) {
+  g.fillStyle = TARJETA; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill();
+  g.strokeStyle = LINEA; g.lineWidth = 2; g.stroke();
+  if (titulo) texto(g, titulo.toUpperCase(), x + 28, y + 50, { size: 24, color: TINTA2, weight: 600, espacio: 1.5 });
+}
+
+function logo(g, img, x, y, alto, maxAncho = Infinity) {
+  const k = Math.min(alto / img.height, maxAncho / img.width);
+  g.drawImage(img, x, y + (alto - img.height * k) / 2, img.width * k, img.height * k);
+  return img.width * k;
+}
+
+/** La pantalla del tablero: indicadores arriba y tres gráficas abajo. 2048 × 1152 px. */
+async function pantallaLienzo(d) {
+  const W = 2048, H = 1152, M = 40;
   const [canvas, g] = lienzo(W, H);
-  texto(g, 'PEDIDOS PENDIENTES POR PROCESAR', 64, 92, { size: 34, color: TINTA2, weight: 600 });
-  texto(g, `Corte ${d.corte ?? 's/d'} · WMS (${d.fuente})`, W - 64, 92, { size: 28, color: TINTA2, align: 'right' });
-  g.fillStyle = LINEA; g.fillRect(64, 122, W - 128, 2);
+  const logos = Object.fromEntries(await Promise.all(
+    ['ciosa', 'totalparts', 'injetech', 'dynamik'].map(async (k) => [k, await imagen(`logo-${k}.png`)])));
 
-  texto(g, num(d.pedidos.length), 64, 400, { size: 280, weight: 700 });
-  texto(g, 'pedidos pendientes', 64, 462, { size: 44, color: TINTA2 });
+  // Encabezado
+  const x0 = M + logo(g, logos.ciosa, M, 30, 60) + 32;
+  g.fillStyle = LINEA; g.fillRect(x0 - 16, 34, 2, 52);
+  texto(g, 'Pedidos pendientes por surtir', x0, 74, { size: 40, weight: 600 });
+  texto(g, `Corte ${d.corte ?? 's/d'}  ·  Fuente: WMS${d.simulados ? `  ·  incluye ${d.simulados} simulados` : ''}`, W - M, 72, { size: 28, color: TINTA2, align: 'right' });
+  g.fillStyle = LINEA; g.fillRect(M, 112, W - 2 * M, 2);
 
+  // Indicadores
+  const ocupacion = d.plan.tarimas.reduce((s, r) => s + r.ocupacion, 0) / Math.max(1, d.plan.tarimas.length);
   const kpis = [
-    ['Líneas', num(d.total.lineas)], ['Piezas', num(d.total.piezas)],
-    ['Volumen', `${num(d.total.m3, 2)} m³`], ['Peso', `${num(d.total.kg, 0)} kg`],
-    ['Más antiguo', `${num(d.diasMax)} días`], ['Tarimas necesarias', num(d.tarimas)],
+    ['Pedidos pendientes', num(d.pedidos.length), `más antiguo: ${num(d.diasMax)} días`],
+    ['Piezas', num(d.total.piezas), `${num(d.total.lineas)} líneas`],
+    ['Volumen', `${num(d.total.m3, 2)} m³`, `${num(d.capacidadM3, 2)} m³ útiles por tarima`],
+    ['Peso', `${num(d.total.kg, 0)} kg`, `límite ${num(d.pesoMax)} kg por tarima`],
+    ['Tarimas requeridas', num(d.tarimas), `ocupación media ${num(ocupacion * 100, 0)} %`],
   ];
-  kpis.forEach(([nombre, valor], i) => {
-    const x = 64 + (i % 2) * 300, y = 560 + Math.floor(i / 2) * 170;
-    texto(g, nombre, x, y, { size: 28, color: TINTA2 });
-    texto(g, valor, x, y + 66, { size: 60, weight: 600 });
+  const kw = (W - 2 * M - 4 * 24) / 5;
+  kpis.forEach(([nombre, valor, pie], i) => {
+    const x = M + i * (kw + 24);
+    tarjeta(g, x, 140, kw, 250, nombre);
+    if (i === 0) { g.fillStyle = AZUL; g.beginPath(); g.roundRect(x, 140, 8, 250, [18, 0, 0, 18]); g.fill(); }
+    texto(g, valor, x + 28, 300, { size: i === 0 ? 150 : 104, weight: 700 });
+    texto(g, pie, x + 28, 356, { size: 26, color: TINTA2 });
   });
 
-  // Tabla: una fila por pedido; la barra compara volumen (misma escala para todas).
-  const X = 700, cols = { pedido: X + 36, folio: X + 190, quien: X + 440, fecha: X + 690, dias: X + 930, pzas: X + 1040, bar: X + 1070 };
-  const y0 = 200, alto = Math.min(84, 850 / d.pedidos.length), k = alto / 84, barMax = W - 64 - cols.bar - 150;
-  const etiqueta = d.hayCliente ? 'Cliente' : 'Serie';
-  [['Pedido', cols.pedido], ['Folio', cols.folio], [etiqueta, cols.quien], ['Registro', cols.fecha]].forEach(([t, x]) =>
-    texto(g, t, x, y0, { size: 26, color: TINTA2 }));
-  texto(g, 'Días', cols.dias, y0, { size: 26, color: TINTA2, align: 'right' });
-  texto(g, 'Pzas', cols.pzas, y0, { size: 26, color: TINTA2, align: 'right' });
-  texto(g, 'Volumen (m³)', cols.bar, y0, { size: 26, color: TINTA2 });
-  const max = Math.max(...d.pedidos.map((p) => p.m3));
-  d.pedidos.forEach((p, i) => {
-    const y = y0 + 30 + i * alto;
-    g.fillStyle = LINEA; g.fillRect(X, y, W - 64 - X, 1);
-    const base = y + 54 * k;
-    g.fillStyle = p.color;
-    g.beginPath(); g.roundRect(X, y + 22 * k, 16, 40 * k, 4); g.fill();
-    texto(g, String(p.id), cols.pedido, base, { size: 32 * k, weight: 600 });
-    texto(g, p.folio, cols.folio, base, { size: 30 * k });
-    texto(g, d.hayCliente ? (p.cliente ?? 's/d').slice(0, 14) : p.simulado ? 'Simulado' : `Serie ${p.serie}`, cols.quien, base, { size: 30 * k });
-    texto(g, p.fecha.slice(0, 10), cols.fecha, base, { size: 30 * k, color: TINTA2 });
-    texto(g, num(p.dias), cols.dias, base, { size: 30 * k, align: 'right' });
-    texto(g, num(p.piezas), cols.pzas, base, { size: 30 * k, align: 'right' });
-    const w = Math.max(3, (p.m3 / max) * barMax);
-    g.fillStyle = p.color;
-    g.beginPath(); g.roundRect(cols.bar, y + 24 * k, w, 36 * k, [0, 4, 4, 0]); g.fill();
-    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), cols.bar + w + 14, base, { size: 28 * k });
+  const y1 = 420, h1 = H - y1 - M, cw = (W - 2 * M - 2 * 24) / 3;
+
+  // 1. Antigüedad: cuántos pedidos hay en cada tramo de días de espera.
+  tarjeta(g, M, y1, cw, h1, 'Antigüedad de los pedidos');
+  const tramos = [['0–90', 0, 90], ['91–180', 91, 180], ['181–365', 181, 365], ['más de 365', 366, Infinity]]
+    .map(([nombre, a, b]) => [nombre, d.pedidos.filter((p) => p.dias >= a && p.dias <= b).length]);
+  const maxTramo = Math.max(1, ...tramos.map(([, n]) => n));
+  const base = y1 + h1 - 96, altoMax = h1 - 250, bw = (cw - 56 - 3 * 28) / 4;
+  g.fillStyle = LINEA; g.fillRect(M + 28, base, cw - 56, 2);
+  tramos.forEach(([nombre, n], i) => {
+    const x = M + 28 + i * (bw + 28), h = (n / maxTramo) * altoMax;
+    if (n) { g.fillStyle = AZUL; g.beginPath(); g.roundRect(x, base - h, bw, h, [8, 8, 0, 0]); g.fill(); }
+    texto(g, num(n), x + bw / 2, base - h - 16, { size: 44, weight: 600, align: 'center' });
+    texto(g, nombre, x + bw / 2, base + 40, { size: 26, color: TINTA2, align: 'center' });
   });
-  const pie = d.hayCliente
-    ? 'Volumen y peso calculados con las medidas por pieza del WMS.'
-    : 'El archivo no trae cliente: se muestra la serie del folio (primeros 2 dígitos).';
-  texto(g, pie, X, H - 44, { size: 26, color: TINTA2 });
+  texto(g, 'días en espera', M + cw / 2, base + 76, { size: 22, color: TINTA2, align: 'center' });
+
+  // 2. Volumen: los pedidos más grandes; el color es el de su etiqueta en la tarima.
+  const x2 = M + cw + 24;
+  tarjeta(g, x2, y1, cw, h1, 'Volumen por pedido (m³)');
+  const orden = [...d.pedidos].sort((a, b) => b.m3 - a.m3);
+  const top = orden.slice(0, 8), resto = orden.slice(8);
+  const maxVol = top[0].m3, fila = (h1 - 150) / 9, anchoBarra = cw - 56 - 150 - 110;
+  top.forEach((p, i) => {
+    const y = y1 + 92 + i * fila;
+    texto(g, String(p.id), x2 + 28, y + fila * 0.62, { size: 28, weight: 500 });
+    g.fillStyle = p.color; g.beginPath(); g.roundRect(x2 + 178, y + fila * 0.2, Math.max(4, (p.m3 / maxVol) * anchoBarra), fila * 0.56, [0, 6, 6, 0]); g.fill();
+    texto(g, m3(p.m3), x2 + 178 + Math.max(4, (p.m3 / maxVol) * anchoBarra) + 12, y + fila * 0.62, { size: 26 });
+  });
+  if (resto.length) {
+    texto(g, `+ ${num(resto.length)} pedidos más: ${m3(resto.reduce((s, p) => s + p.m3, 0))} m³`, x2 + 28, y1 + 92 + 8 * fila + fila * 0.62, { size: 26, color: TINTA2 });
+  }
+
+  // 3. Marcas y tarimas.
+  const x3 = M + 2 * (cw + 24);
+  tarjeta(g, x3, y1, cw, h1, 'Piezas por marca');
+  const maxMarca = Math.max(...d.marcas.map((m) => m.piezas));
+  d.marcas.slice(0, 4).forEach((m, i) => {
+    const y = y1 + 84 + i * 76;
+    if (logos[m.clave]) logo(g, logos[m.clave], x3 + 28, y + 6, 44, 180);
+    else texto(g, m.nombre, x3 + 28, y + 40, { size: 26, color: TINTA2 });
+    const w = Math.max(4, (m.piezas / maxMarca) * (cw - 56 - 210 - 110));
+    g.fillStyle = AZUL; g.beginPath(); g.roundRect(x3 + 238, y + 10, w, 36, [0, 6, 6, 0]); g.fill();
+    texto(g, num(m.piezas), x3 + 238 + w + 12, y + 38, { size: 28 });
+  });
+  const yt = y1 + 84 + 4 * 76 + 14;
+  g.fillStyle = LINEA; g.fillRect(x3 + 28, yt, cw - 56, 2);
+  texto(g, 'OCUPACIÓN POR TARIMA', x3 + 28, yt + 46, { size: 24, color: TINTA2, weight: 600, espacio: 1.5 });
+  const visibles = d.plan.tarimas.slice(0, 5), ft = Math.min(56, (y1 + h1 - yt - 80) / visibles.length);
+  visibles.forEach((r, i) => {
+    const y = yt + 70 + i * ft, w = cw - 56 - 150 - 100;
+    texto(g, `Tarima ${i + 1}`, x3 + 28, y + 24, { size: 26 });
+    g.fillStyle = LINEA; g.beginPath(); g.roundRect(x3 + 178, y + 4, w, 22, 11); g.fill();
+    g.fillStyle = AZUL; g.beginPath(); g.roundRect(x3 + 178, y + 4, Math.max(22, w * Math.min(1, r.ocupacion)), 22, 11); g.fill();
+    texto(g, `${num(r.ocupacion * 100, 0)} %`, x3 + cw - 28, y + 24, { size: 28, weight: 600, align: 'right' });
+  });
   return canvas;
 }
 
-function repisaLienzo(d, paso) {
-  const W = 1600, H = 500;
-  const [canvas, g] = lienzo(W, H);
-  texto(g, 'Volumen por pedido (m³) · del más antiguo al más reciente', 40, H - 28, { size: 26, color: TINTA2 });
-  d.pedidos.forEach((p, i) => {
-    const x = (i + 0.5) * paso * 1000 + (W - d.pedidos.length * paso * 1000) / 2;
-    const k = paso / 0.15;
-    texto(g, String(p.id), x, 330, { size: 30 * k, weight: 600, align: 'center' });
-    texto(g, num(p.m3, p.m3 < 0.01 ? 4 : 2), x, 330 + 42 * k, { size: 28 * k, color: TINTA2, align: 'center' });
-  });
-  return canvas;
-}
-
-/** Tablero estratégico: panel con indicadores y una barra 3D por pedido. Mide 1.6 × 0.5 × 1.85 m. */
+/** Tablero: una pantalla de piso (mueble horneado en Blender) con los indicadores en vivo. */
 export async function tablero(d) {
   const glb = new Glb();
-  const ancho = 1.6, fondo = 0.5, mesa = 0.6, barraMax = 0.3;
-  const paso = Math.min(0.15, 1.5 / d.pedidos.length);
-  const mueble = new Cajas().add([-ancho / 2, 0, -fondo / 2], [ancho, mesa - 0.002, fondo]);
-  mueble.add([-ancho / 2, mesa, -fondo / 2 - 0.02], [ancho, 1.25, 0.02]); // respaldo del panel
-  glb.mesh({ name: 'Mueble', material: glb.material({ name: 'Mueble', color: lineal('#22262b'), roughness: 0.6 }), ...mueble });
-
-  const top = panel([-ancho / 2, mesa, fondo / 2], [ancho, 0, 0], [0, 0, -fondo]);
-  glb.mesh({ name: 'Repisa', material: glb.material({ name: 'Repisa', png: await png(repisaLienzo(d, paso)), luz: true }), ...top });
-  const alto = (ancho * 1152) / 2048;
-  const frente = panel([-ancho / 2, mesa + 0.35, -fondo / 2 + 0.001], [ancho, 0, 0], [0, alto, 0]);
-  glb.mesh({ name: 'Panel', material: glb.material({ name: 'Panel', png: await png(tableroLienzo(d)), luz: true }), ...frente });
-
-  const max = Math.max(...d.pedidos.map((p) => p.m3));
-  const porColor = new Map();
-  d.pedidos.forEach((p, i) => {
-    const x = (i + 0.5 - d.pedidos.length / 2) * paso;
-    const h = Math.max(0.004, (p.m3 / max) * barraMax);
-    if (!porColor.has(p.color)) porColor.set(p.color, new Cajas());
-    porColor.get(p.color).add([x - paso * 0.3, mesa, -0.19], [paso * 0.6, h, 0.09]);
+  const mueble = await pieza('pantalla');
+  glb.mesh({
+    name: 'Mueble',
+    material: glb.material({ name: 'Mueble', mapa: glb.textura(await bytes('pantalla.jpg'), 'image/jpeg'), roughness: 0.5, metallic: 0.35 }),
+    ...mueble,
   });
-  for (const [color, cajas] of porColor) {
-    glb.mesh({ name: `Barras ${color}`, material: glb.material({ name: `Barras ${color}`, color: lineal(color), roughness: 0.5 }), ...cajas });
-  }
+  const ancho = 1.6, alto = 0.9, centro = 1.45;
+  const vidrio = glb.material({ name: 'Pantalla', png: await png(await pantallaLienzo(d)), luz: 1, roughness: 0.25 });
+  glb.mesh({ name: 'Pantalla', material: vidrio, ...panel([-ancho / 2, centro - alto / 2, 0.0312], [ancho, 0, 0], [0, alto, 0]) });
   return glb.build();
 }
 
+// ---- tarimas ---------------------------------------------------------------------
+
 function letreroLienzo(r, tarima, titulo) {
-  const W = 1200, H = 420;
-  const [canvas, g] = lienzo(W, H);
-  texto(g, `${titulo ?? 'TARIMA'} · ${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m · carga hasta ${num(tarima.altoCarga / 1000, 2)} m`, 48, 70, { size: 30, color: TINTA2, weight: 600 });
-  texto(g, `${num(r.ocupacion * 100, 0)} %`, 48, 250, { size: 190, weight: 700 });
-  texto(g, 'ocupado', 48, 310, { size: 40, color: TINTA2 });
-  // Medidor: fracción del volumen útil ocupada por producto.
-  g.fillStyle = LINEA; g.beginPath(); g.roundRect(48, 350, W - 96, 22, 11); g.fill();
-  g.fillStyle = '#338ced'; g.beginPath(); g.roundRect(48, 350, (W - 96) * Math.min(1, r.ocupacion), 22, 11); g.fill();
-  const x = 600;
-  [[`${num(r.dentro.length)} pedidos`, `${num(r.piezas)} piezas`],
-    [`${num(r.m3, 2)} m³`, `de ${num(r.capacidadM3, 2)} m³ útiles`],
-    [`${num(r.kg, 0)} kg`, `altura ${num(r.alto / 1000, 2)} m`]].forEach(([a, b], i) => {
-    texto(g, a, x, 150 + i * 70, { size: 46, weight: 600 });
-    texto(g, b, x + 290, 150 + i * 70, { size: 32, color: TINTA2 });
+  const W = 1200, H = 700;
+  const [canvas, g] = lienzo(W, H, '#f4f2ec');
+  const tinta = '#16191d', gris = '#5d6670';
+  g.fillStyle = tinta; g.fillRect(0, 0, W, 110);
+  texto(g, titulo, 44, 74, { size: 46, color: '#ffffff', weight: 700, espacio: 2 });
+  texto(g, `${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m`, W - 44, 74, { size: 34, color: '#c9d0d6', align: 'right' });
+  texto(g, `${num(r.ocupacion * 100, 0)} %`, 44, 370, { size: 250, color: tinta, weight: 700 });
+  texto(g, 'ocupado', 52, 436, { size: 48, color: gris });
+  g.fillStyle = '#d9d5cb'; g.beginPath(); g.roundRect(44, 480, W - 88, 34, 17); g.fill();
+  g.fillStyle = '#1f6fd0'; g.beginPath(); g.roundRect(44, 480, Math.max(34, (W - 88) * Math.min(1, r.ocupacion)), 34, 17); g.fill();
+  const datos = [[num(r.dentro.length), r.dentro.length === 1 ? 'pedido' : 'pedidos'], [num(r.piezas), 'piezas'],
+    [num(r.kg, 0), 'kg'], [num(r.alto / 1000, 2), 'm de altura']];
+  datos.forEach(([valor, unidad], i) => {
+    const x = 44 + i * ((W - 88) / 4);
+    texto(g, valor, x, 610, { size: 66, color: tinta, weight: 700 });
+    texto(g, unidad, x, 656, { size: 30, color: gris });
   });
   return canvas;
+}
+
+const PASO_CAPA = 0.14; // segundos entre una capa y la siguiente al armar la tarima
+
+async function recursos(glb) {
+  const sombra = glb.textura(await bytes('caja-ao.jpg'), 'image/jpeg');
+  const carton = {};
+  for (const clave of ['totalparts', 'injetech', 'dynamik', 'generica']) {
+    carton[clave] = glb.material({
+      name: `Cartón ${clave}`, mapa: glb.textura(await bytes(`caja-${clave}.jpg`), 'image/jpeg'), sombra, roughness: 0.86,
+    });
+  }
+  const madera = glb.material({
+    name: 'Madera', mapa: glb.textura(await bytes('tarima.jpg'), 'image/jpeg'),
+    normal: glb.textura(await bytes('tarima-n.jpg'), 'image/jpeg'), roughness: 0.88,
+  });
+  return {
+    carton,
+    tarima: glb.malla('Tarima', [{ material: madera, ...(await pieza('tarima')) }]),
+    poste: glb.material({ name: 'Poste', color: lineal('#3a4048'), roughness: 0.45, metallic: 0.6 }),
+    cinta: glb.material({ name: 'Marca de piso', color: lineal('#f2c200'), roughness: 0.55 }),
+    etiquetas: new Map(),
+    contorno: glb.material({ name: 'Volumen útil', color: [0.55, 0.75, 1] }),
+  };
 }
 
 /**
- * Tarima con la carga acomodada. `r` es el resultado de carga(); `color(pedidoId)` da el
- * color de cada pedido. Con `base: false` la carga arranca en el piso, para proyectarla
- * sobre una tarima real.
+ * Una tarima con su carga, su letrero y su marca de piso. Con `armar` (segundos) la carga
+ * aparece capa por capa a partir de ese instante.
  */
-export async function tarimaCargada(r, tarima, color, opciones) {
-  return tarimasCargadas([r], tarima, color, opciones);
+async function agregaTarima(glb, rec, r, tarima, color, { base, titulo, dx, contorno, armar }) {
+  const L = tarima.largo / 1000, A = tarima.ancho / 1000, hBase = tarima.altoBase / 1000;
+  const y0 = base ? hBase : 0, piso = base ? 0 : -hBase; // sin tarima virtual, el origen es la tarima real
+  const grupo = glb.nodo({ name: titulo, translation: [dx, 0, 0] });
+  const aparece = (nodo, t) => glb.anima(nodo, 'scale', [0, t], [[1e-4, 1e-4, 1e-4], [1, 1, 1]], 'STEP');
+
+  if (base) {
+    const nodo = glb.nodo({ name: `${titulo} · madera`, malla: rec.tarima, padre: grupo });
+    // Marca amarilla de piso alrededor de la posición, como en un andén de embarque.
+    const m = 0.09, g = 0.05, x = L / 2 + m, z = A / 2 + m, y = 0.002;
+    const marca = new Placas()
+      .add([-x, y, z], [2 * x, 0, 0], [0, 0, -g]).add([-x, y, -z + g], [2 * x, 0, 0], [0, 0, -g])
+      .add([-x, y, z - g], [g, 0, 0], [0, 0, -(2 * z - 2 * g)]).add([x - g, y, z - g], [g, 0, 0], [0, 0, -(2 * z - 2 * g)]);
+    glb.nodo({ name: `${titulo} · piso`, malla: glb.malla('Marca de piso', [{ material: rec.cinta, ...marca }]), padre: grupo });
+    if (armar !== undefined) aparece(nodo, armar);
+  }
+
+  // Cajas: una malla por capa, con una primitiva por marca y las etiquetas de cada pedido.
+  const capas = new Map();
+  const hol = 0.001; // 1 mm de holgura entre cajas
+  for (const c of r.plan.cajas) {
+    if (!capas.has(c.capa)) capas.set(c.capa, { carton: new Map(), etiquetas: new Map() });
+    const capa = capas.get(c.capa);
+    const clave = marcaDe(c.marca).clave;
+    if (!capa.carton.has(clave)) capa.carton.set(clave, new Cajas());
+    const min = [c.x / 1000 - L / 2 + hol, y0 + c.z / 1000, c.y / 1000 - A / 2 + hol];
+    const size = [c.w / 1000 - 2 * hol, c.h / 1000 - hol, c.d / 1000 - 2 * hol];
+    capa.carton.get(clave).add(min, size);
+
+    // Etiqueta de color del pedido en la esquina superior de los cuatro costados.
+    if (!capa.etiquetas.has(c.pedido)) capa.etiquetas.set(c.pedido, new Placas());
+    const placas = capa.etiquetas.get(c.pedido);
+    const [x, y, z] = min, [w, h, d] = size, e = 0.0006;
+    const lado = (a) => Math.min(0.04, Math.max(0.01, 0.22 * Math.min(a, h)));
+    const kx = lado(w), kz = lado(d), sep = (k) => k * 0.25;
+    placas.add([x + w - sep(kx) - kx, y + h - sep(kx) - kx, z + d + e], [kx, 0, 0], [0, kx, 0]);
+    placas.add([x + sep(kx) + kx, y + h - sep(kx) - kx, z - e], [-kx, 0, 0], [0, kx, 0]);
+    placas.add([x + w + e, y + h - sep(kz) - kz, z + sep(kz) + kz], [0, 0, -kz], [0, kz, 0]);
+    placas.add([x - e, y + h - sep(kz) - kz, z + d - sep(kz) - kz], [0, 0, kz], [0, kz, 0]);
+  }
+  const orden = [...capas.keys()].sort((a, b) => a - b);
+  orden.forEach((n, i) => {
+    const capa = capas.get(n);
+    const primitivas = [...capa.carton].map(([clave, cajas]) => ({ material: rec.carton[clave], ...cajas.solido }));
+    for (const [pedido, placas] of capa.etiquetas) {
+      if (!rec.etiquetas.has(pedido)) {
+        rec.etiquetas.set(pedido, glb.material({ name: `Etiqueta ${pedido}`, color: lineal(color(pedido)), roughness: 0.6 }));
+      }
+      primitivas.push({ material: rec.etiquetas.get(pedido), ...placas });
+    }
+    const nodo = glb.nodo({ name: `${titulo} · capa ${i + 1}`, malla: glb.malla(`${titulo} capa ${i + 1}`, primitivas), padre: grupo });
+    if (armar !== undefined) {
+      const t = armar + 0.3 + i * PASO_CAPA;
+      aparece(nodo, t);
+      glb.anima(nodo, 'translation', [0, t, t + 0.12, t + 0.3], [[0, 0.4, 0], [0, 0.4, 0], [0, 0.1, 0], [0, 0, 0]]);
+    }
+  });
+
+  if (contorno) {
+    const limite = new Cajas().add([-L / 2, y0, -A / 2], [L, tarima.altoCarga / 1000, A]);
+    glb.nodo({ name: 'Volumen útil', padre: grupo, malla: glb.malla('Volumen útil', [{ material: rec.contorno, positions: limite.linePositions, indices: limite.lineIndices, lineas: true }]) });
+  }
+
+  // Letrero en un poste detrás de la tarima, justo arriba de la carga.
+  const w = 0.72, h = (w * 700) / 1200, z = -A / 2 - 0.09;
+  const yLetrero = y0 + Math.max(r.alto / 1000, 0.5) + 0.16;
+  const fierro = new Cajas()
+    .add([-0.015, piso, z - 0.015], [0.03, yLetrero - piso + h / 2, 0.03])
+    .add([-0.16, piso, z - 0.11], [0.32, 0.012, 0.22])
+    .add([-w / 2 - 0.012, yLetrero - 0.012, z + 0.016], [w + 0.024, h + 0.024, 0.014]);
+  const hoja = glb.material({ name: `Letrero ${titulo}`, png: await png(letreroLienzo(r, tarima, titulo)), luz: 0.55, roughness: 0.7 });
+  const letrero = glb.nodo({
+    name: `${titulo} · letrero`, padre: grupo,
+    malla: glb.malla(`Letrero ${titulo}`, [
+      { material: rec.poste, positions: fierro.positions, normals: fierro.normals, indices: fierro.indices },
+      { material: hoja, ...panel([-w / 2, yLetrero, z + 0.0305], [w, 0, 0], [0, h, 0]) },
+    ]),
+  });
+  if (armar !== undefined) aparece(letrero, armar + 0.3 + orden.length * PASO_CAPA + 0.2);
+  return armar === undefined ? 0 : armar + 0.3 + orden.length * PASO_CAPA + 0.5;
 }
 
-/** Varias tarimas en fila, separadas por un pasillo de 0.4 m, cada una con su letrero. */
-export async function tarimasCargadas(lista, tarima, color, { base = true } = {}) {
+/**
+ * Tarimas con la carga acomodada, en fila y separadas por un pasillo. `lista` son resultados
+ * de carga(); `color(pedidoId)` da el color de la etiqueta de cada pedido. Con `base: false`
+ * la carga arranca en el piso, para proyectarla sobre una tarima real. Con `animar` la
+ * escena trae una animación que arma cada tarima capa por capa.
+ */
+export async function tarimasCargadas(lista, tarima, color, { base = true, animar = false, contorno = false } = {}) {
   const glb = new Glb();
-  const paso = tarima.largo / 1000 + 0.4;
+  const rec = await recursos(glb);
+  const paso = tarima.largo / 1000 + 0.55;
+  let t = 0.15;
   for (let i = 0; i < lista.length; i++) {
-    const titulo = lista.length > 1 ? `TARIMA ${i + 1} DE ${lista.length}` : null;
-    await agregaTarima(glb, lista[i], tarima, color, { base, titulo, dx: (i - (lista.length - 1) / 2) * paso, n: i + 1 });
+    const titulo = lista.length > 1 ? `TARIMA ${i + 1} DE ${lista.length}` : 'TARIMA';
+    const fin = await agregaTarima(glb, rec, lista[i], tarima, color, {
+      base, titulo, contorno, dx: (i - (lista.length - 1) / 2) * paso, armar: animar ? t : undefined,
+    });
+    if (animar) t = Math.max(t + 0.7, fin - 1.3); // la siguiente empieza cuando esta va terminando
   }
   return glb.build();
 }
 
-async function agregaTarima(glb, r, tarima, color, { base, titulo, dx, n }) {
-  const L = tarima.largo / 1000, A = tarima.ancho / 1000, y0 = base ? tarima.altoBase / 1000 : 0;
-  const X = dx - L / 2; // borde izquierdo de esta tarima
-  if (base) {
-    const madera = new Cajas();
-    for (let i = 0; i < 7; i++) madera.add([X, y0 - 0.022, -A / 2 + i * ((A - 0.1) / 6)], [L, 0.022, 0.1]);
-    for (const x of [X, dx - 0.05, dx + L / 2 - 0.1]) {
-      madera.add([x, y0 - 0.044, -A / 2], [0.1, 0.022, A]);
-      for (const z of [-A / 2, -0.0725, A / 2 - 0.145]) madera.add([x, 0.022, z], [0.1, y0 - 0.066, 0.145]);
-    }
-    for (const z of [-A / 2, -0.05, A / 2 - 0.1]) madera.add([X, 0, z], [L, 0.022, 0.1]);
-    glb.mesh({ name: `Tarima ${n}`, material: glb.material({ name: `Tarima ${n}`, color: lineal('#b98d5a'), roughness: 0.9 }), ...madera });
-  }
-
-  const porPedido = new Map();
-  const aristas = new Cajas();
-  const g = 0.001; // 1 mm de holgura visual entre cajas
-  for (const c of r.plan.cajas) {
-    if (!porPedido.has(c.pedido)) porPedido.set(c.pedido, new Cajas());
-    const min = [c.x / 1000 + X + g, y0 + c.z / 1000, c.y / 1000 - A / 2 + g];
-    const size = [c.w / 1000 - 2 * g, c.h / 1000 - g, c.d / 1000 - 2 * g];
-    porPedido.get(c.pedido).add(min, size);
-    aristas.add(min, size);
-  }
-  for (const [id, cajas] of porPedido) {
-    glb.mesh({ name: `Pedido ${id}`, material: glb.material({ name: `Pedido ${id}`, color: lineal(color(id)), roughness: 0.75 }), ...cajas });
-  }
-  const tinta = glb.material({ name: 'Aristas', color: [0.01, 0.01, 0.012] });
-  if (!aristas.vacio) glb.mesh({ name: 'Aristas', material: tinta, positions: aristas.linePositions, indices: aristas.lineIndices, lineas: true });
-
-  // Contorno del volumen útil (largo × ancho × altura máxima de carga).
-  const limite = new Cajas().add([X, y0, -A / 2], [L, tarima.altoCarga / 1000, A]);
-  glb.mesh({ name: 'Volumen útil', material: glb.material({ name: 'Volumen útil', color: [0.55, 0.75, 1] }), positions: limite.linePositions, indices: limite.lineIndices, lineas: true });
-
-  const w = 1.0, h = (w * 420) / 1200, y = y0 + tarima.altoCarga / 1000 + 0.06, z = -A / 2;
-  const imagen = glb.material({ name: 'Letrero', png: await png(letreroLienzo(r, tarima, titulo)), luz: true });
-  glb.mesh({ name: 'Letrero', material: imagen, ...panel([dx - w / 2, y, z], [w, 0, 0], [0, h, 0]) });
-  glb.mesh({ name: 'Letrero reverso', material: imagen, ...panel([dx + w / 2, y, z - 0.004], [-w, 0, 0], [0, h, 0]) });
-}
+export const tarimaCargada = (r, tarima, color, opciones) => tarimasCargadas([r], tarima, color, { contorno: true, ...opciones });

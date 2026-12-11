@@ -1,10 +1,11 @@
 // Pedidos pendientes del WMS en realidad aumentada: tablero estratégico y acomodo en tarima.
 import { TARIMA, resumenPedido, carga, acomoda } from './packing.js';
-import { tablero, tarimaCargada, tarimasCargadas, SERIES, OTROS, SIMULADO, num } from './scenes.js';
+import { tablero, tarimaCargada, tarimasCargadas, marcaDe, SERIES, OTROS, SIMULADO, num } from './scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const viewer = $('viewer');
 const estado = { vista: null, enTarima: null, extra: [], rechazados: [], url: null };
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 let datos, pedidos;
 
 // ---- datos -----------------------------------------------------------------------
@@ -12,7 +13,9 @@ let datos, pedidos;
 let fuente, reales, simulados = [];
 
 async function cargaDatos() {
-  fuente = await (await fetch('pedidos.json')).json();
+  const [pedidosWms, marcas] = await Promise.all(['pedidos.json', 'marcas.json'].map(async (f) => (await fetch(f)).json()));
+  fuente = pedidosWms;
+  for (const p of fuente.pedidos) for (const l of p.lineas) l.marca = marcas[l.sku] ?? null; // marca del catálogo
   reales = fuente.pedidos.map(prepara);
   // Color por pedido: los 7 de mayor volumen llevan tono propio; el resto, gris «otros».
   const grandes = [...reales].sort((a, b) => b.m3 - a.m3).slice(0, SERIES.length).map((p) => p.id);
@@ -55,10 +58,22 @@ function recalcula() {
     diasMax: Math.max(...pedidos.map((p) => p.dias)),
     total: pedidos.reduce((t, p) => ({ lineas: t.lineas + p.renglones, piezas: t.piezas + p.piezas, m3: t.m3 + p.m3, kg: t.kg + p.kg }),
       { lineas: 0, piezas: 0, m3: 0, kg: 0 }),
+    capacidadM3: (TARIMA.largo * TARIMA.ancho * TARIMA.altoCarga) / 1e9, pesoMax: TARIMA.pesoMax,
+    marcas: porMarca(pedidos),
     sinMedidas: pedidos.flatMap((p) => p.sinMedidas.map((l) => ({ pedido: p.id, ...l }))),
   };
   estado.enTarima = null;
   if (window.wms) window.wms.datos = datos;
+}
+
+/** Piezas por marca, de la que más tiene a la que menos. */
+function porMarca(lista) {
+  const cuenta = new Map();
+  for (const p of lista) for (const l of p.lineas) {
+    const m = marcaDe(l.marca);
+    cuenta.set(m.clave, { ...m, piezas: (cuenta.get(m.clave)?.piezas ?? 0) + l.cant });
+  }
+  return [...cuenta.values()].sort((a, b) => b.piezas - a.piezas);
 }
 
 // ---- simulación de pedidos que llegan --------------------------------------------
@@ -170,7 +185,7 @@ async function verTablero() {
     `<b>${pedidos.length} pedidos pendientes</b>${num(t.piezas)} piezas · ${num(t.m3, 2)} m³ · ${datos.tarimas} tarimas`, '-14deg 80deg auto');
 }
 
-async function verTarima(capacidad = false) {
+async function verTarima(capacidad = false, animar = true) {
   estado.vista = 'tarima';
   $('base-toggle').hidden = false;
   if (!estado.enTarima) estado.enTarima = carga([], pedidos).dentro.map((p) => p.id); // del más antiguo al más reciente
@@ -221,12 +236,12 @@ async function verTarima(capacidad = false) {
       <td><i class="sw" style="background:${p.color}"></i>${p.id}</td><td class="n">${num(p.piezas)}</td><td class="n">${m3(p.m3)}</td>
       <td class="n">${num(p.kg, 1)}</td><td>${etiqueta(p)}</td></tr>`).join('') + '</tbody></table></div>';
 
-  muestra(await tarimaCargada(r, TARIMA, color, { base: $('base').checked }), 'Tarima con los pedidos acomodados',
+  muestra(await tarimaCargada(r, TARIMA, color, { base: $('base').checked, animar: animar && !quieto.matches }), 'Tarima con los pedidos acomodados',
     `<b>${pct} % ocupado</b>${r.dentro.length} pedidos · ${num(r.piezas)} piezas · ${num(r.libreM3, 2)} m³ libres` +
     (capacidad ? `<br>${r.agregados.length ? `Más por llegar que caben: ${r.agregados.length}` : 'No cabe otro pedido completo'}` : ''), '-28deg 72deg auto');
 }
 
-async function verTarimas(nuevos = [], antes = null) {
+async function verTarimas(nuevos = [], antes = null, animar = true) {
   estado.vista = 'tarimas';
   $('base-toggle').hidden = false;
   const { tarimas, sinTarima } = datos.plan;
@@ -268,7 +283,7 @@ async function verTarimas(nuevos = [], antes = null) {
       <td class="n">${num(p.piezas)}</td><td class="n">${m3(p.m3)}</td><td>${donde.has(p.id) ? `Tarima ${donde.get(p.id)}` : 'no cabe'}</td></tr>`).join('') +
     '</tbody></table></div>';
 
-  muestra(await tarimasCargadas(tarimas, TARIMA, color, { base: $('base').checked }), `${tarimas.length} tarimas con los pedidos acomodados`,
+  muestra(await tarimasCargadas(tarimas, TARIMA, color, { base: $('base').checked, animar: animar && !quieto.matches }), `${tarimas.length} tarimas con los pedidos acomodados`,
     `<b>${cuantos(tarimas.length, 'tarima')} ${tarimas.length === 1 ? 'requerida' : 'requeridas'}</b>${cuantos(pedidos.length, 'pedido')}` +
     (datos.simulados ? ` · ${datos.simulados} simulados` : '') + ` · ${num(t.m3, 2)} m³`, '-24deg 70deg auto');
 }
@@ -318,6 +333,13 @@ async function pregunta(texto, voz = false) {
   $('quita').hidden = simulados.length === 0;
 }
 
+// La escena de tarimas trae una animación que las arma capa por capa: se reproduce una vez.
+viewer.addEventListener('load', () => {
+  if (!viewer.availableAnimations.length) return;
+  viewer.currentTime = 0;
+  viewer.play({ repetitions: 1 });
+});
+
 // ---- eventos ---------------------------------------------------------------------
 
 $('ask').addEventListener('submit', (e) => {
@@ -333,9 +355,9 @@ $('detail').addEventListener('change', (e) => {
   const id = Number(e.target.dataset.pedido);
   if (!id) return;
   estado.enTarima = e.target.checked ? [...estado.enTarima, id] : estado.enTarima.filter((k) => k !== id);
-  verTarima(false);
+  verTarima(false, false);
 });
-$('base').addEventListener('change', () => (estado.vista === 'tarimas' ? verTarimas() : verTarima(estado.extra.length > 0 || estado.rechazados.length > 0)));
+$('base').addEventListener('change', () => (estado.vista === 'tarimas' ? verTarimas([], null, false) : verTarima(estado.extra.length > 0 || estado.rechazados.length > 0, false)));
 
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Reconocedor) {
@@ -381,6 +403,13 @@ $('ar').addEventListener('click', () => {
 });
 
 await cargaDatos();
-window.wms = { datos, estado, pregunta, intencion }; // para pruebas y para guardar las escenas
+window.wms = {
+  datos, estado, pregunta, intencion,
+  // Escenas sin animación del estado inicial, para guardarlas como archivo (Scene Viewer).
+  estaticas: async () => ({
+    tablero: await tablero(datos),
+    tarima: await tarimaCargada(carga([], reales), TARIMA, color),
+  }),
+}; // para pruebas y para guardar las escenas
 const inicial = new URLSearchParams(location.search).get('q');
 if (inicial) { $('q').value = inicial; pregunta(inicial); }
