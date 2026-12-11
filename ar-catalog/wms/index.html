@@ -3,57 +3,86 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#111418" />
-    <title>Pedidos pendientes en AR · WMS</title>
+    <meta name="theme-color" content="#15181b" />
+    <title>Pedidos por surtir en AR · WMS</title>
+    <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="../vendor/model-viewer.min.js"></script>
     <script src="../vendor/qrcode.js" defer></script>
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <h1>Pedidos pendientes <span>WMS · realidad aumentada</span></h1>
-        <form id="ask">
-          <label class="sr" for="q">Pregunta</label>
-          <input id="q" name="q" autocomplete="off" enterkeyhint="send"
-            placeholder="Ej. ¿Cuántos pedidos están pendientes por procesar?" />
-          <button type="button" id="mic" class="icon" aria-label="Preguntar por voz" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4" /></svg>
-          </button>
-          <button type="submit">Preguntar</button>
-        </form>
-        <div class="chips" id="chips">
-          <button type="button" data-q="¿Cuántos pedidos están pendientes por procesar?">¿Cuántos pedidos hay pendientes?</button>
-          <button type="button" data-q="Proyecta los pedidos en la tarima">Proyéctalos en la tarima</button>
-          <button type="button" data-q="¿Cuántos pedidos más caben en la tarima?">¿Cuántos pedidos más caben?</button>
-          <button type="button" data-q="Simula que llegan más pedidos">Simula que llegan más pedidos</button>
-          <button type="button" id="quita" data-q="Quita los pedidos simulados" hidden>Quita los simulados</button>
-        </div>
-      </header>
+    <header class="barra-marca">
+      <img src="logo-ciosa.svg" alt="Ciosa AutoTodo" width="170" height="28" />
+      <h1>Pedidos por surtir</h1>
+    </header>
 
-      <section id="stage">
+    <main>
+      <section id="stage" aria-label="Escena 3D">
         <model-viewer id="viewer" camera-controls ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor"
           shadow-intensity="1.1" shadow-softness="0.75" exposure="1" tone-mapping="neutral" interaction-prompt="none" touch-action="pan-y"
           camera-orbit="-28deg 72deg auto" min-camera-orbit="auto 5deg auto" max-camera-orbit="auto 88deg auto"
           alt="Vista 3D de los pedidos pendientes">
           <div id="hud" hidden></div>
+          <p id="ar-tip" hidden></p>
           <div id="fichas" role="group" aria-label="Pedidos en la escena: toca uno para quitarlo o regresarlo" hidden></div>
-          <p id="empty">Haz una pregunta para ver los pedidos en 3D.</p>
+          <div id="empty">
+            <p>Pregunta por los pedidos del almacén y la respuesta aparece aquí, a escala real.</p>
+            <small>Empieza con una de las cuatro vistas o escribe tu pregunta.</small>
+          </div>
         </model-viewer>
-        <div class="dock">
-          <button type="button" id="ar" disabled>Ver en mi espacio (AR)</button>
-          <label id="base-toggle" hidden><input type="checkbox" id="base" checked /> Tarima virtual</label>
+        <div class="avance" aria-hidden="true"></div>
+        <div class="herramientas">
+          <button type="button" id="ar" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5" /></svg>
+            Ver en AR
+          </button>
+          <label id="base-toggle" class="pastilla" hidden><input type="checkbox" id="base" checked /> Tarima virtual</label>
+          <button type="button" id="repite" class="icon" aria-label="Repetir el armado" title="Repetir el armado" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.6 5.9M4 20v-4.5h4.5" /></svg>
+          </button>
+          <button type="button" id="centra" class="icon" aria-label="Volver a la vista inicial" title="Volver a la vista inicial" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v3M12 17v3M4 12h3M17 12h3" /><circle cx="12" cy="12" r="4.5" /></svg>
+          </button>
         </div>
       </section>
 
-      <section id="answer" aria-live="polite">
-        <p id="reply">Estos son los pedidos pendientes del WMS. Pregunta por escrito, por voz o con los botones.</p>
-        <div id="kpis"></div>
-        <p id="note" hidden></p>
-        <div id="detail"></div>
-      </section>
+      <div class="panel">
+        <nav id="chips" aria-label="Vistas">
+          <button type="button" data-q="¿Cuántos pedidos están pendientes por procesar?">Pendientes</button>
+          <button type="button" data-q="Proyecta los pedidos en la tarima">En tarima</button>
+          <button type="button" data-q="¿Cuántos pedidos más caben en la tarima?">¿Caben más?</button>
+          <button type="button" data-q="Simula que llegan más pedidos">Llegan más</button>
+          <button type="button" id="quita" data-q="Quita los pedidos simulados" hidden>Quitar simulados</button>
+        </nav>
+
+        <section id="answer" aria-live="polite">
+          <p id="reply">Aquí están los pedidos pendientes del WMS. Elige una vista o pregunta por escrito o por voz.</p>
+          <div id="kpis"></div>
+          <div id="detail"></div>
+          <details id="notas" hidden>
+            <summary>Supuestos y avisos</summary>
+            <p id="note"></p>
+          </details>
+        </section>
+      </div>
     </main>
+
+    <form id="ask">
+      <label class="sr" for="q">Pregunta</label>
+      <input id="q" name="q" autocomplete="off" enterkeyhint="send" placeholder="Pregunta, p. ej. ¿cuántos pedidos más caben?" />
+      <button type="button" id="mic" class="icon" aria-label="Preguntar por voz" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4" /></svg>
+      </button>
+      <button type="submit" class="icon enviar" aria-label="Preguntar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+      </button>
+    </form>
+
+    <div id="aviso" role="status" hidden>
+      <span id="aviso-texto"></span>
+      <button type="button" id="deshacer">Deshacer</button>
+    </div>
 
     <dialog id="no-ar" aria-labelledby="no-ar-title">
       <header>

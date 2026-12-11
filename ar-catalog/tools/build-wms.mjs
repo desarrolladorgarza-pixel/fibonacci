@@ -37,7 +37,7 @@ for (const [name, w, h] of [['desk', 1280, 820], ['phone', 390, 800]]) {
     }
   }
   if (name === 'desk') {
-    await page.uncheck('input[data-pedido="135170"]');
+    await page.uncheck('input[data-pedido="135170"]', { force: true });
     await page.waitForTimeout(800);
     await page.click('[data-q*="más caben"]');
     await page.waitForTimeout(1500);

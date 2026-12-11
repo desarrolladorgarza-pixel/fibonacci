@@ -149,10 +149,20 @@ function muestra(bytes, alt, hud, orbita) {
   $('hud').hidden = false;
   $('hud').innerHTML = hud;
   $('ar').disabled = false;
+  $('centra').hidden = false;
 }
 
 const kpi = (nombre, valor, extra = '', clase = '') => `<div class="kpi ${clase}"><span>${nombre}</span><b>${valor}</b>${extra}</div>`;
 const m3 = (v) => num(v, v < 0.01 ? 4 : 2);
+
+// Piezas de la lista: un renglón por pedido o tarima, con su interruptor cuando se puede quitar.
+const sello = (p) => `<i class="sw" style="background:${p.color}"></i>`;
+const interruptor = (p, activo, texto) => `<label class="interruptor"><input type="checkbox" data-pedido="${p.id}" aria-label="${texto}" ${activo ? 'checked' : ''} /><span></span></label>`;
+const fila = (inicio, titulo, detalle, fin, apagada = false) =>
+  `<li${apagada ? ' class="apagada"' : ''}>${inicio}<div class="quien"><b>${titulo}</b><small>${detalle}</small></div>${fin}</li>`;
+const lista = (titulo, pista, filas) => `<section class="lista"><h2>${titulo}</h2>${pista ? `<p>${pista}</p>` : ''}<ul>${filas.join('')}</ul></section>`;
+const barra = (fraccion, texto, tono = 'var(--dato)') =>
+  `<div class="vol"><span class="barra"><i style="width:${Math.max(2, Math.min(100, fraccion * 100))}%;background:${tono}"></i></span><b>${texto}</b></div>`;
 const cuantos = (n, uno, varios = uno + 's') => `${num(n)} ${n === 1 ? uno : varios}`;
 
 async function verTablero() {
@@ -176,13 +186,11 @@ async function verTablero() {
     datos.sinMedidas.map((l) => `${l.sku} del pedido ${l.pedido}`).join(', ') + '.');
   nota(notas.join(' '));
   const max = Math.max(...pedidos.map((p) => p.m3));
-  $('detail').innerHTML = `<div class="scroll"><table><thead><tr><th>Pedido</th><th>Folio</th><th>${datos.hayCliente ? 'Cliente' : 'Serie'}</th>
-    <th>Registro</th><th class="n">Días</th><th class="n">Líneas</th><th class="n">Piezas</th><th class="n">kg</th><th>Volumen (m³)</th></tr></thead><tbody>` +
-    pedidos.map((p) => `<tr><td><i class="sw" style="background:${p.color}"></i>${p.id}</td><td>${p.folio}</td>
-      <td>${datos.hayCliente ? (p.cliente ?? 's/d') : p.serie}</td><td>${p.fecha.slice(0, 10)}</td><td class="n">${num(p.dias)}</td>
-      <td class="n">${p.renglones}</td><td class="n">${num(p.piezas)}</td><td class="n">${num(p.kg, 1)}</td>
-      <td><i class="bar" style="background:${p.color};width:${Math.round((p.m3 / max) * 90)}px"></i>${m3(p.m3)}</td></tr>`).join('') +
-    '</tbody></table></div>';
+  $('detail').innerHTML = lista('Pedidos pendientes', 'Del más antiguo al más reciente. La barra compara el volumen.', pedidos.map((p) => fila(
+    sello(p), p.simulado ? p.folio : p.id,
+    `${num(p.dias)} días en espera · ${num(p.piezas)} pzas en ${cuantos(p.renglones, 'línea')} · ${num(p.kg, 1)} kg<br>` +
+      (p.simulado ? 'Pedido simulado' : `Folio ${p.folio} · ${datos.hayCliente ? (p.cliente ?? 'sin cliente') : `serie ${p.serie}`} · ${p.fecha.slice(0, 10)}`),
+    barra(p.m3 / max, `${m3(p.m3)} m³`, p.color))));
   muestra(await tablero(datos), 'Tablero 3D de pedidos pendientes',
     `<b>${pedidos.length} pedidos pendientes</b>${num(t.piezas)} piezas · ${num(t.m3, 2)} m³ · ${datos.tarimas} tarimas`, '-14deg 80deg auto');
 }
@@ -233,10 +241,9 @@ async function verTarima(capacidad = false, animar = true) {
     const x = estado.rechazados.find((k) => k.pedido.id === p.id);
     return x ? `<span class="tag no">no cabe${x.motivo === 'peso' ? ' (peso)' : ''}</span>` : '<span class="tag">pendiente</span>';
   };
-  $('detail').innerHTML = `<div class="scroll"><table><thead><tr><th>En tarima</th><th>Pedido</th><th class="n">Piezas</th><th class="n">m³</th><th class="n">kg</th><th>Estado</th></tr></thead><tbody>` +
-    pedidos.map((p) => `<tr><td><input type="checkbox" data-pedido="${p.id}" aria-label="Pedido ${p.id} en tarima" ${estado.enTarima.includes(p.id) ? 'checked' : ''} /></td>
-      <td><i class="sw" style="background:${p.color}"></i>${p.id}</td><td class="n">${num(p.piezas)}</td><td class="n">${m3(p.m3)}</td>
-      <td class="n">${num(p.kg, 1)}</td><td>${etiqueta(p)}</td></tr>`).join('') + '</tbody></table></div>';
+  $('detail').innerHTML = lista('Pedidos', 'Apaga un pedido para sacarlo de la tarima; la carga se reacomoda al momento.', pedidos.map((p) => fila(
+    interruptor(p, estado.enTarima.includes(p.id), `Pedido ${p.id} en la tarima`) + sello(p), p.simulado ? p.folio : p.id,
+    `${num(p.piezas)} pzas · ${m3(p.m3)} m³ · ${num(p.kg, 1)} kg`, etiqueta(p), !estado.enTarima.includes(p.id))));
 
   muestra(await tarimaCargada(r, TARIMA, color, { base: $('base').checked, animar: animar && !quieto.matches }), 'Tarima con los pedidos acomodados',
     `<b>${pct} % ocupado</b>${r.dentro.length} pedidos · ${num(r.piezas)} piezas · ${num(r.libreM3, 2)} m³ libres` +
@@ -280,15 +287,14 @@ async function verTarimas(nuevos = [], antes = null, animar = true) {
     'se llenan en orden de antigüedad con pedidos completos. El acomodo es un plan por capas y no valida aplastamiento ni centro de gravedad.');
 
   const donde = new Map(tarimas.flatMap((r, i) => r.dentro.map((p) => [p.id, i + 1])));
-  $('detail').innerHTML = `<div class="scroll"><table><thead><tr><th>Tarima</th><th class="n">Pedidos</th><th class="n">Piezas</th><th class="n">m³</th><th class="n">kg</th><th class="n">Altura (m)</th><th>Ocupación</th></tr></thead><tbody>` +
-    tarimas.map((r, i) => `<tr><td>Tarima ${i + 1}</td><td class="n">${r.dentro.length}</td><td class="n">${num(r.piezas)}</td><td class="n">${num(r.m3, 2)}</td>
-      <td class="n">${num(r.kg, 0)}</td><td class="n">${num(r.alto / 1000, 2)}</td>
-      <td><i class="bar" style="background:var(--accent);width:${Math.round(r.ocupacion * 90)}px"></i>${num(r.ocupacion * 100, 0)} %</td></tr>`).join('') +
-    `</tbody></table></div><div class="scroll"><table><thead><tr><th>Incluir</th><th>Pedido</th><th>Folio</th><th>Origen</th><th class="n">Piezas</th><th class="n">m³</th><th>Va en</th></tr></thead><tbody>` +
-    pedidos.map((p) => `<tr><td><input type="checkbox" data-pedido="${p.id}" aria-label="Incluir el pedido ${p.id}" ${estado.excluidos.has(p.id) ? '' : 'checked'} /></td><td><i class="sw" style="background:${p.color}"></i>${p.id}</td><td>${p.folio}</td>
-      <td>${p.simulado ? '<span class="tag sim">simulado</span>' : '<span class="tag">WMS</span>'}</td>
-      <td class="n">${num(p.piezas)}</td><td class="n">${m3(p.m3)}</td><td>${donde.has(p.id) ? `Tarima ${donde.get(p.id)}` : estado.excluidos.has(p.id) ? '<span class="tag">quitado</span>' : 'no cabe'}</td></tr>`).join('') +
-    '</tbody></table></div>';
+  $('detail').innerHTML = lista('Tarimas', '', tarimas.map((r, i) => fila('', `Tarima ${i + 1}`,
+    `${cuantos(r.dentro.length, 'pedido')} · ${num(r.piezas)} pzas · ${num(r.kg, 0)} kg · ${num(r.alto / 1000, 2)} m de altura`,
+    barra(r.ocupacion, `${num(r.ocupacion * 100, 0)} %`)))) +
+    lista('Pedidos', 'Apaga un pedido para dejarlo fuera; las tarimas se recalculan al momento.', pedidos.map((p) => fila(
+      interruptor(p, !estado.excluidos.has(p.id), `Incluir el pedido ${p.id}`) + sello(p), p.simulado ? p.folio : p.id,
+      `${num(p.piezas)} pzas · ${m3(p.m3)} m³${p.simulado ? ' · simulado' : ''}`,
+      donde.has(p.id) ? `<span class="tag">Tarima ${donde.get(p.id)}</span>` : estado.excluidos.has(p.id) ? '<span class="tag">fuera</span>' : '<span class="tag no">no cabe</span>',
+      estado.excluidos.has(p.id))));
 
   muestra(await tarimasCargadas(tarimas, TARIMA, color, { base: $('base').checked, animar: animar && !quieto.matches }), `${tarimas.length} tarimas con los pedidos acomodados`,
     `<b>${cuantos(tarimas.length, 'tarima')} ${tarimas.length === 1 ? 'requerida' : 'requeridas'}</b>${cuantos(activos.length, 'pedido')}` +
@@ -317,15 +323,21 @@ async function reinicia() {
 const incluido = (id) => (estado.vista === 'tarimas' ? !estado.excluidos.has(id) : estado.enTarima?.includes(id) ?? false);
 
 /** Quita o regresa un pedido y reacomoda al momento (también dentro de la vista AR). */
-function alterna(id) {
+function alterna(id, avisar = true) {
+  if (estado.vista !== 'tarimas' && estado.vista !== 'tarima') return undefined;
+  const estaba = incluido(id);
   if (estado.vista === 'tarimas') {
-    if (estado.excluidos.has(id)) estado.excluidos.delete(id);
+    if (!estaba) estado.excluidos.delete(id);
     else if (estado.excluidos.size < pedidos.length - 1) estado.excluidos.add(id); // siempre queda al menos uno
-    return verTarimas([], null, false);
+    else return aviso('Tiene que quedar al menos un pedido.', () => {});
+  } else {
+    estado.enTarima = estaba ? estado.enTarima.filter((k) => k !== id) : [...estado.enTarima, id];
   }
-  if (estado.vista !== 'tarima') return undefined;
-  estado.enTarima = incluido(id) ? estado.enTarima.filter((k) => k !== id) : [...estado.enTarima, id];
-  return verTarima(false, false);
+  ocupado(true);
+  const nombre = porId(id).simulado ? porId(id).folio : id;
+  if (avisar) aviso(estaba ? `Quitaste el pedido ${nombre}.` : `Regresaste el pedido ${nombre}.`, () => alterna(id, false));
+  else $('aviso').hidden = true;
+  return estado.vista === 'tarimas' ? verTarimas([], null, false) : verTarima(false, false);
 }
 
 /** Fila de pedidos sobre la escena: se ve también en AR, donde la tabla no está a la mano. */
@@ -349,14 +361,30 @@ function responde(texto) {
   }
 }
 
-function nota(texto) {
-  $('note').hidden = !texto;
+function nota(texto, abierta = false) {
+  $('notas').hidden = !texto;
+  $('notas').open = abierta;
   $('note').textContent = texto;
+}
+
+/** La escena se está armando: la barra de avance se quita cuando el visor termina de cargarla. */
+const ocupado = (si) => $('stage').toggleAttribute('data-ocupado', si);
+
+let avisoReloj;
+/** Aviso breve al pie, con una acción para deshacer. */
+function aviso(texto, deshacer) {
+  clearTimeout(avisoReloj);
+  $('aviso-texto').textContent = texto;
+  $('aviso').hidden = false;
+  $('deshacer').onclick = () => { $('aviso').hidden = true; deshacer(); };
+  avisoReloj = setTimeout(() => { $('aviso').hidden = true; }, 6000);
 }
 
 async function pregunta(texto, voz = false) {
   estado.voz = voz;
   const que = intencion(texto);
+  $('aviso').hidden = true;
+  ocupado(que !== null);
   for (const b of $('chips').children) b.setAttribute('aria-pressed', String(intencion(b.dataset.q) === que));
   try {
     if (que === 'tablero') await verTablero();
@@ -367,13 +395,16 @@ async function pregunta(texto, voz = false) {
     else responde('No entendí la pregunta. Puedo decirte cuántos pedidos hay pendientes, proyectarlos en la tarima, calcular cuántos más caben o simular que llegan más pedidos.');
   } catch (error) {
     console.error(error);
-    nota(`No se pudo dibujar la escena 3D (${error.message}). Recarga la página; si sigue igual, revisa la conexión.`);
+    ocupado(false);
+    nota(`No se pudo dibujar la escena 3D (${error.message}). Recarga la página; si sigue igual, revisa la conexión.`, true);
   }
   $('quita').hidden = simulados.length === 0;
 }
 
 // La escena de tarimas trae una animación que las arma capa por capa: se reproduce una vez.
 viewer.addEventListener('load', () => {
+  ocupado(false);
+  $('repite').hidden = !viewer.availableAnimations.length;
   if (!viewer.availableAnimations.length) return;
   viewer.currentTime = 0;
   viewer.play({ repetitions: 1 });
@@ -399,7 +430,7 @@ $('fichas').addEventListener('click', (e) => {
   if (id) alterna(id);
 });
 // En AR, tocar la lista no debe contar como toque sobre la escena (movería la tarima).
-for (const id of ['fichas', 'hud']) $(id).addEventListener('beforexrselect', (e) => e.preventDefault());
+for (const id of ['fichas', 'hud', 'ar-tip']) $(id).addEventListener('beforexrselect', (e) => e.preventDefault());
 $('base').addEventListener('change', () => (estado.vista === 'tarimas' ? verTarimas([], null, false) : verTarima(estado.extra.length > 0 || estado.rechazados.length > 0, false)));
 
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -418,6 +449,17 @@ if (Reconocedor) {
   });
 }
 
+$('repite').addEventListener('click', () => {
+  viewer.currentTime = 0;
+  viewer.play({ repetitions: 1 });
+});
+$('centra').addEventListener('click', () => {
+  // Cambiar a «auto» y regresar obliga al visor a volver a la vista inicial aunque el valor sea el mismo.
+  viewer.cameraOrbit = 'auto auto auto';
+  viewer.cameraTarget = 'auto auto auto';
+  requestAnimationFrame(() => { viewer.cameraOrbit = viewer.dataset.orbita; });
+});
+
 // ---- realidad aumentada ----------------------------------------------------------
 
 function sinAr(texto) {
@@ -429,6 +471,16 @@ function sinAr(texto) {
   $('no-ar').showModal();
 }
 $('no-ar').addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target === $('no-ar')) $('no-ar').close(); });
+
+// Dentro de la sesión AR: qué hacer mientras el teléfono encuentra el piso.
+viewer.addEventListener('ar-status', (e) => {
+  const texto = {
+    'session-started': 'Mueve el teléfono despacio apuntando al piso o a la tarima.',
+    failed: 'No se pudo iniciar la realidad aumentada en este dispositivo.',
+  }[e.detail.status];
+  $('ar-tip').hidden = !texto;
+  $('ar-tip').textContent = texto ?? '';
+});
 
 $('ar').addEventListener('click', () => {
   if (viewer.canActivateAR) return viewer.activateAR();
