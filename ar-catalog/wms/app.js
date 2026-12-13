@@ -515,3 +515,4 @@ window.wms = {
 }; // para pruebas y para guardar las escenas
 const inicial = new URLSearchParams(location.search).get('q');
 if (inicial) { $('q').value = inicial; pregunta(inicial); }
+else pregunta('¿Cuántos pedidos están pendientes por procesar?'); // al abrir se muestra el tablero, no una vista vacía
