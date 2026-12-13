@@ -34,7 +34,7 @@ const unaVez = (clave, crea) => cache.get(clave) ?? cache.set(clave, crea()).get
 // lo sirve desde el mismo dominio que la página, sin depender de un segundo servidor.
 const paquete = () => unaVez('paquete', async () => {
   if (window.__WMS__?.['assets.json']) return window.__WMS__['assets.json'];
-  const res = await fetch(new URL('./assets.json', import.meta.url));
+  const res = await fetch(new URL('assets.json', document.baseURI));
   if (!res.ok) throw new Error('no se pudieron descargar las texturas');
   return res.json();
 });
@@ -61,7 +61,18 @@ const pieza = (nombre) => unaVez(`pieza ${nombre}`, async () => {
 
 // Las imágenes se piden con fetch (no con <img>): el hosting puede servirlas desde otro
 // dominio y un <img> así «mancha» el lienzo y el navegador ya no deja exportarlo.
-const imagen = (archivo) => unaVez(`img ${archivo}`, async () => createImageBitmap(new Blob([await bytes(archivo)], { type: 'image/png' })));
+const imagen = (archivo) => unaVez(`img ${archivo}`, async () => {
+  const blob = new Blob([await bytes(archivo)], { type: 'image/png' });
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(blob); } catch { /* navegadores que no lo aceptan con un Blob: se usa <img> */ }
+  }
+  const url = URL.createObjectURL(blob); // un blob: propio no «mancha» el lienzo
+  try {
+    const img = new Image();
+    await new Promise((ok, falla) => { img.onload = ok; img.onerror = () => falla(new Error(`no se pudo leer ${archivo}`)); img.src = url; });
+    return img;
+  } finally { URL.revokeObjectURL(url); }
+});
 
 // ---- dibujo ----------------------------------------------------------------------
 
@@ -79,6 +90,15 @@ function lienzo(w, h, fondo = FONDO) {
   return [canvas, g];
 }
 
+/** Rectángulo de esquinas redondeadas; `roundRect` falta en navegadores de hace unos años. */
+function redondo(g, x, y, w, h, r) {
+  g.beginPath();
+  if (g.roundRect) return g.roundRect(x, y, w, h, r);
+  const [a, b, c, d] = (Array.isArray(r) ? r : [r, r, r, r]).map((v) => Math.min(v, w / 2, h / 2));
+  g.moveTo(x + a, y); g.arcTo(x + w, y, x + w, y + h, b); g.arcTo(x + w, y + h, x, y + h, c);
+  g.arcTo(x, y + h, x, y, d); g.arcTo(x, y, x + w, y, a); g.closePath();
+}
+
 function texto(g, str, x, y, { size = 32, color = TINTA, weight = 400, align = 'left', espacio = 0 } = {}) {
   g.font = `${weight} ${size}px ${FUENTE}`;
   g.letterSpacing = `${espacio}px`;
@@ -88,7 +108,7 @@ function texto(g, str, x, y, { size = 32, color = TINTA, weight = 400, align = '
 }
 
 function tarjeta(g, x, y, w, h, titulo) {
-  g.fillStyle = TARJETA; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill();
+  g.fillStyle = TARJETA; redondo(g, x, y, w, h, 18); g.fill();
   g.strokeStyle = LINEA; g.lineWidth = 2; g.stroke();
   if (titulo) texto(g, titulo.toUpperCase(), x + 28, y + 50, { size: 24, color: TINTA2, weight: 600, espacio: 1.5 });
 }
@@ -126,7 +146,7 @@ async function pantallaLienzo(d) {
   kpis.forEach(([nombre, valor, pie], i) => {
     const x = M + i * (kw + 24);
     tarjeta(g, x, 140, kw, 250, nombre);
-    if (i === 0) { g.fillStyle = AZUL; g.beginPath(); g.roundRect(x, 140, 8, 250, [18, 0, 0, 18]); g.fill(); }
+    if (i === 0) { g.fillStyle = AZUL; redondo(g, x, 140, 8, 250, [18, 0, 0, 18]); g.fill(); }
     texto(g, valor, x + 28, 300, { size: i === 0 ? 150 : 104, weight: 700 });
     texto(g, pie, x + 28, 356, { size: 26, color: TINTA2 });
   });
@@ -142,7 +162,7 @@ async function pantallaLienzo(d) {
   g.fillStyle = LINEA; g.fillRect(M + 28, base, cw - 56, 2);
   tramos.forEach(([nombre, n], i) => {
     const x = M + 28 + i * (bw + 28), h = (n / maxTramo) * altoMax;
-    if (n) { g.fillStyle = AZUL; g.beginPath(); g.roundRect(x, base - h, bw, h, [8, 8, 0, 0]); g.fill(); }
+    if (n) { g.fillStyle = AZUL; redondo(g, x, base - h, bw, h, [8, 8, 0, 0]); g.fill(); }
     texto(g, num(n), x + bw / 2, base - h - 16, { size: 44, weight: 600, align: 'center' });
     texto(g, nombre, x + bw / 2, base + 40, { size: 26, color: TINTA2, align: 'center' });
   });
@@ -157,7 +177,7 @@ async function pantallaLienzo(d) {
   top.forEach((p, i) => {
     const y = y1 + 92 + i * fila;
     texto(g, String(p.id), x2 + 28, y + fila * 0.62, { size: 28, weight: 500 });
-    g.fillStyle = p.color; g.beginPath(); g.roundRect(x2 + 178, y + fila * 0.2, Math.max(4, (p.m3 / maxVol) * anchoBarra), fila * 0.56, [0, 6, 6, 0]); g.fill();
+    g.fillStyle = p.color; redondo(g, x2 + 178, y + fila * 0.2, Math.max(4, (p.m3 / maxVol) * anchoBarra), fila * 0.56, [0, 6, 6, 0]); g.fill();
     texto(g, m3(p.m3), x2 + 178 + Math.max(4, (p.m3 / maxVol) * anchoBarra) + 12, y + fila * 0.62, { size: 26 });
   });
   if (resto.length) {
@@ -173,7 +193,7 @@ async function pantallaLienzo(d) {
     if (logos[m.clave]) logo(g, logos[m.clave], x3 + 28, y + 6, 44, 180);
     else texto(g, m.nombre, x3 + 28, y + 40, { size: 26, color: TINTA2 });
     const w = Math.max(4, (m.piezas / maxMarca) * (cw - 56 - 210 - 110));
-    g.fillStyle = AZUL; g.beginPath(); g.roundRect(x3 + 238, y + 10, w, 36, [0, 6, 6, 0]); g.fill();
+    g.fillStyle = AZUL; redondo(g, x3 + 238, y + 10, w, 36, [0, 6, 6, 0]); g.fill();
     texto(g, num(m.piezas), x3 + 238 + w + 12, y + 38, { size: 28 });
   });
   const yt = y1 + 84 + 4 * 76 + 14;
@@ -183,8 +203,8 @@ async function pantallaLienzo(d) {
   visibles.forEach((r, i) => {
     const y = yt + 70 + i * ft, w = cw - 56 - 150 - 100;
     texto(g, `Tarima ${i + 1}`, x3 + 28, y + 24, { size: 26 });
-    g.fillStyle = LINEA; g.beginPath(); g.roundRect(x3 + 178, y + 4, w, 22, 11); g.fill();
-    g.fillStyle = AZUL; g.beginPath(); g.roundRect(x3 + 178, y + 4, Math.max(22, w * Math.min(1, r.ocupacion)), 22, 11); g.fill();
+    g.fillStyle = LINEA; redondo(g, x3 + 178, y + 4, w, 22, 11); g.fill();
+    g.fillStyle = AZUL; redondo(g, x3 + 178, y + 4, Math.max(22, w * Math.min(1, r.ocupacion)), 22, 11); g.fill();
     texto(g, `${num(r.ocupacion * 100, 0)} %`, x3 + cw - 28, y + 24, { size: 28, weight: 600, align: 'right' });
   });
   return canvas;
@@ -216,8 +236,8 @@ function letreroLienzo(r, tarima, titulo) {
   texto(g, `${num(tarima.largo / 1000, 2)} × ${num(tarima.ancho / 1000, 2)} m`, W - 44, 74, { size: 34, color: '#d4d4d4', align: 'right' });
   texto(g, `${num(r.ocupacion * 100, 0)} %`, 44, 370, { size: 250, color: tinta, weight: 700 });
   texto(g, 'ocupado', 52, 436, { size: 48, color: gris });
-  g.fillStyle = '#e3e3e3'; g.beginPath(); g.roundRect(44, 480, W - 88, 34, 17); g.fill();
-  g.fillStyle = '#ff8300'; g.beginPath(); g.roundRect(44, 480, Math.max(34, (W - 88) * Math.min(1, r.ocupacion)), 34, 17); g.fill();
+  g.fillStyle = '#e3e3e3'; redondo(g, 44, 480, W - 88, 34, 17); g.fill();
+  g.fillStyle = '#ff8300'; redondo(g, 44, 480, Math.max(34, (W - 88) * Math.min(1, r.ocupacion)), 34, 17); g.fill();
   const datos = [[num(r.dentro.length), r.dentro.length === 1 ? 'pedido' : 'pedidos'], [num(r.piezas), 'piezas'],
     [num(r.kg, 0), 'kg'], [num(r.alto / 1000, 2), 'm de altura']];
   datos.forEach(([valor, unidad], i) => {

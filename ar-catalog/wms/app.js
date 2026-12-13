@@ -115,7 +115,7 @@ function simulaLlegada(n) {
       id: 900000 + i, folio: `SIM-${String(i).padStart(4, '0')}`, entrega: 's/d', simulado: true, cliente: null,
       fecha: `${fuente.corte ?? new Date().toISOString().slice(0, 10)}T08:00:00`, lineas,
     }));
-    nuevos.at(-1).color = SIMULADO;
+    nuevos[nuevos.length - 1].color = SIMULADO;
   }
   simulados = [...simulados, ...nuevos];
   recalcula();
@@ -278,7 +278,7 @@ async function verTarimas(nuevos = [], antes = null, animar = true) {
   if (sinTarima.length) texto += ` ${cuantos(sinTarima.length, 'pedido')} no cabe ni solo en una tarima: ${sinTarima.map((p) => p.id).join(', ')}.`;
   responde(texto);
 
-  const ultima = tarimas.at(-1);
+  const ultima = tarimas[tarimas.length - 1];
   $('kpis').innerHTML = kpi('Tarimas requeridas', tarimas.length,
     datos.simulados ? `<span>con solo los pedidos reales: ${datos.tarimasReales}</span>` : '', 'hero') +
     kpi('Pedidos a surtir', activos.length) + kpi('De ellos simulados', activos.filter((p) => p.simulado).length) + kpi('Piezas', num(t.piezas)) +
@@ -467,7 +467,8 @@ $('centra').addEventListener('click', () => {
 function sinAr(texto) {
   $('no-ar-text').textContent = texto;
   const qr = window.qrcode(0, 'M');
-  qr.addData(window.__WMS__?.url ?? location.href); // el archivo local apunta a la versión publicada
+  // El archivo abierto desde el disco apunta a la versión publicada; en un sitio se usa su propia dirección.
+  qr.addData(location.protocol === 'file:' ? (window.__WMS__?.url ?? location.href) : location.href);
   qr.make();
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   $('no-ar').showModal();
@@ -504,15 +505,19 @@ $('ar').addEventListener('click', () => {
   }
 });
 
-await cargaDatos();
-window.wms = {
-  datos, estado, pregunta, intencion,
-  // Escenas sin animación del estado inicial, para guardarlas como archivo (Scene Viewer).
-  estaticas: async () => ({
-    tablero: await tablero(datos),
-    tarima: await tarimaCargada(carga([], reales), TARIMA, color),
-  }),
-}; // para pruebas y para guardar las escenas
-const inicial = new URLSearchParams(location.search).get('q');
-if (inicial) { $('q').value = inicial; pregunta(inicial); }
-else pregunta('¿Cuántos pedidos están pendientes por procesar?'); // al abrir se muestra el tablero, no una vista vacía
+// Arranque dentro de una función (y no con `await` suelto) para que también corra en
+// navegadores de hace unos años; si los datos no llegan, se dice en pantalla.
+(async () => {
+  await cargaDatos();
+  window.wms = {
+    datos, estado, pregunta, intencion,
+    // Escenas sin animación del estado inicial, para guardarlas como archivo (Scene Viewer).
+    estaticas: async () => ({
+      tablero: await tablero(datos),
+      tarima: await tarimaCargada(carga([], reales), TARIMA, color),
+    }),
+  }; // para pruebas y para guardar las escenas
+  const inicial = new URLSearchParams(location.search).get('q');
+  if (inicial) { $('q').value = inicial; pregunta(inicial); }
+  else pregunta('¿Cuántos pedidos están pendientes por procesar?'); // al abrir se muestra el tablero, no una vista vacía
+})().catch((error) => window.__falla?.(`no se pudieron leer los pedidos (${error.message})`));

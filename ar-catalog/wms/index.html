@@ -8,18 +8,26 @@
     <link rel="stylesheet" href="styles.css" />
     <script>
       // Si la página no arranca (navegador antiguo, archivo que no llegó), se dice en pantalla
-      // con el detalle del error en lugar de dejar la vista vacía.
+      // con el detalle del error y el navegador, en lugar de dejar la vista vacía.
       window.__errores = [];
-      addEventListener('error', function (e) { __errores.push(e.message || (e.target && (e.target.src || e.target.href)) || 'error'); }, true);
-      addEventListener('unhandledrejection', function (e) { __errores.push(String(e.reason && e.reason.message || e.reason)); });
-      setTimeout(function () {
+      window.__falla = function (detalle) {
+        if (detalle) __errores.push(detalle);
         if (window.wms) return;
         var caja = document.getElementById('empty');
         if (!caja) return;
         caja.hidden = false;
-        caja.innerHTML = '<p>La página no pudo iniciar en este navegador.</p><small>Ábrela en Chrome (Android) o Safari (iPhone) actualizados, no dentro de otra app. Detalle: ' +
-          (__errores.length ? __errores.slice(0, 3).join(' · ').replace(/</g, '&lt;') : 'no terminó de cargar; revisa la conexión y recarga.') + '</small>';
-      }, 15000);
+        var ua = navigator.userAgent.replace(/</g, '&lt;');
+        caja.innerHTML = '<p>La página no pudo iniciar en este navegador.</p><small>Ábrela en Chrome (Android) o Safari (iPhone) actualizados, no dentro de otra app. ' +
+          'Detalle: ' + (__errores.length ? __errores.slice(0, 3).join(' · ').replace(/</g, '&lt;') : 'no terminó de cargar; revisa la conexión y recarga.') +
+          '<br>Navegador: ' + ua + '</small>';
+      };
+      addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t !== window && t.tagName === 'IMG') return; // una imagen suelta no impide el arranque
+        __falla(e.message || (t && (t.src || t.href)) || 'error');
+      }, true);
+      addEventListener('unhandledrejection', function (e) { __falla(String(e.reason && e.reason.message || e.reason)); });
+      setTimeout(function () { __falla(); }, 15000);
     </script>
     <script type="module" src="../vendor/model-viewer.min.js"></script>
     <script src="../vendor/qrcode.js" defer></script>

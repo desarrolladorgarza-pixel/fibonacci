@@ -120,8 +120,9 @@ Herramientas (`tools/`):
 | `pack-assets.mjs` | `wms/assets/*` → `wms/assets.json`. **Córrelo después de cada horneado** |
 | `build-wms.mjs [--save]` | Prueba de punta a punta; `SHOTS=<carpeta>` guarda capturas |
 | `check-packing.mjs` | Sin traslapes ni cajas fuera de la tarima |
-| `build-single.mjs` | `dist/pedidos-ar.html`: todo en un archivo que abre con doble clic |
+| `build-single.mjs` | `dist/pedidos-ar.html` y `wms/pedidos-ar.html`: todo en un archivo, que abre con doble clic o publicado. **El segundo se versiona: reconstruye y súbelo cada vez que cambie `wms/`** |
 | `check-single.mjs` | Abre ese archivo desde disco y sin red |
+| `check-compat.mjs` | Simula un navegador sin `roundRect`, `createImageBitmap` ni `Array.at`, y comprueba el aviso en pantalla cuando los datos no llegan |
 | `qr.mjs <url> [png] [título]` | Código QR en PNG |
 | `serve.mjs [puerto]` | Servidor estático de desarrollo |
 
@@ -185,6 +186,13 @@ etiquetas técnicas tipo CAD; permite cambiar el color del forro y tiene una «V
    fija con la variable `WMS_URL` al empaquetar. Si no se define, apunta al espejo
    `rawcdn.githack.com/<repo>/<commit>/ar-catalog/wms/index.html` del commit actual, así que hay
    que **publicar (push) antes de empaquetar**.
+
+8. **La página debe decir por qué no arrancó.** `index.html` lleva un script clásico (`__falla`)
+   que muestra en pantalla el error y el navegador si `window.wms` no llega a existir. El dueño
+   reportó desde su teléfono «no carga los datos ni las imágenes» sin que se pudiera reproducir
+   en Chromium; por eso hay respaldos para navegadores sin `roundRect`/`createImageBitmap`, el
+   arranque no usa `await` suelto y existe `wms/pedidos-ar.html` (sin descargas secundarias).
+   **La causa real en ese teléfono sigue sin confirmarse.**
 
 ## 5. Qué está probado y qué no
 

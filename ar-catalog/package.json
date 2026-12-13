@@ -13,7 +13,8 @@
     "wms:packing": "node tools/check-packing.mjs",
     "wms:assets": "node tools/pack-assets.mjs",
     "wms:single": "node tools/build-single.mjs",
-    "wms:single:test": "node tools/check-single.mjs"
+    "wms:single:test": "node tools/check-single.mjs",
+    "wms:compat": "node tools/check-compat.mjs"
   },
   "devDependencies": {
     "@google/model-viewer": "4.4.0",

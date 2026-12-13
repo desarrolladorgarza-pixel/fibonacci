@@ -14,7 +14,7 @@ const lee = (ruta) => fs.readFileSync(`${ROOT}/${ruta}`, 'utf8');
 const dentroDeScript = (codigo) => codigo.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 
 const { outputFiles } = await build({
-  entryPoints: [`${ROOT}/wms/app.js`], bundle: true, format: 'esm', target: 'es2022', minify: true, write: false,
+  entryPoints: [`${ROOT}/wms/app.js`], bundle: true, format: 'esm', target: 'es2019', minify: true, write: false,
 });
 const datos = { 'pedidos.json': JSON.parse(lee('wms/pedidos.json')), 'marcas.json': JSON.parse(lee('wms/marcas.json')), 'assets.json': JSON.parse(lee('wms/assets.json')) };
 // Dirección pública de esta misma versión: es a donde lleva el código QR de «Ver en AR»,
@@ -38,4 +38,7 @@ cambia('src="logo-ciosa.svg"', `src="${logo}"`);
 
 fs.mkdirSync(`${ROOT}/dist`, { recursive: true });
 fs.writeFileSync(`${ROOT}/dist/pedidos-ar.html`, html);
-console.log(`listo: dist/pedidos-ar.html (${(html.length / 1048576).toFixed(1)} MB)\nAR por QR: ${datos.url}`);
+// La misma página queda publicable junto a la normal: un solo archivo, sin descargas aparte,
+// para teléfonos o redes donde los archivos secundarios no llegan.
+fs.writeFileSync(`${ROOT}/wms/pedidos-ar.html`, html);
+console.log(`listo: dist/pedidos-ar.html y wms/pedidos-ar.html (${(html.length / 1048576).toFixed(1)} MB)\nAR por QR: ${datos.url}`);
