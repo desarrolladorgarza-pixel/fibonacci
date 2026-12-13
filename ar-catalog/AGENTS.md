@@ -2,7 +2,8 @@
 
 Lee este archivo completo antes de tocar nada. Resume qué es el proyecto, cómo se corre, cómo
 está armado, qué se decidió y por qué, qué está probado y qué falta. El detalle de uso para
-personas está en `README.md`; aquí está lo que necesita quien continúa el desarrollo.
+personas está en `README.md`; aquí está lo que necesita quien continúa el desarrollo. La guía de
+todo el repositorio (incluido el otro proyecto, Fibonacci) está en `../AGENTS.md`.
 
 Idioma de trabajo: **español** (código, comentarios, textos de la interfaz y respuestas al dueño
 del proyecto). Los nombres de funciones y variables del módulo `wms/` están en español a propósito.
@@ -15,13 +16,13 @@ ciosa.com):
 
 | Pieza | Entrada | Qué hace | Estado |
 | --- | --- | --- | --- |
-| Catálogo AR | `index.html` + `app.js` | Una autoparte del catálogo en 3D/AR con fichas, vista explosionada, foto real y giro 360° | Terminada |
-| Cable THW | `cable-thw.html` | Vista explotada 3D de un cable THW-LS/THHW-LS que se desarma por componentes | Terminada |
+| Catálogo AR | `index.html` + `app.js` | Una autoparte del catálogo en 3D/AR con fichas, vista explosionada, foto real y giro 360° | Funciona; ver §3b |
+| Cable THW | `cable-thw.html` | Vista explotada 3D de un cable THW-LS/THHW-LS que se desarma por componentes | Funciona; ver §3c |
 | **Pedidos del WMS en AR** | `wms/index.html` | Tablero de pedidos pendientes y acomodo en tarimas, en 3D/AR a escala real | **Línea de trabajo activa** |
 
 La carpeta vive dentro del repositorio `fibonacci`, cuyo resto (`fibonacci/`, `tests/`, `CODEX.md`,
-etc.) es **otro proyecto sin relación** (un agente en Python). No lo modifiques al trabajar aquí
-y no mezcles dependencias: `ar-catalog/` es autónoma y puede moverse a su propio repositorio tal cual.
+etc.) es **otro proyecto sin relación** (un agente en Python, descrito en `../AGENTS.md`). No
+mezcles dependencias entre los dos: `ar-catalog/` es autónoma y puede moverse a su propio repositorio tal cual.
 
 ## 2. Arranque en un servidor nuevo
 
@@ -127,6 +128,43 @@ Herramientas (`tools/`):
 Las demás (`extract.mjs`, `cutout.py`, `build-model.mjs`, `builder.html`, `blender_pipeline.py`)
 son del catálogo AR y están explicadas en `README.md`.
 
+## 3b. Catálogo AR (`index.html` + `app.js`)
+
+Muestra una autoparte del catálogo de ciosa.com en tres modos: **Modelo 3D** (orbitable, puntos de
+detalle, vista explosionada, fichas 3D), **Ver en mi espacio** (AR a tamaño real: WebXR, Scene
+Viewer en Android o Quick Look en iPhone) y **Foto real** (la foto recortada del catálogo sobre la
+imagen de la cámara, con gestos y giro de 360°).
+
+- Datos por pieza en `catalog/<codigo>/product.json`: ficha, especificaciones, aplicaciones,
+  fotos, y si hay modelo: `model {generator, src, arSrc, explode, dimensionsMm, center, note}` y
+  `hotspots[]` (posición 3D, texto, dato del catálogo y foto). `catalog/index.json` lista las piezas.
+- Piezas incluidas: `51012C` (marcha Nippondenso PLGR; modelo, Blender y giro 360° completos) y
+  `55418C` (bomba de gasolina; solo *Foto real*, no tiene generador de modelo).
+- `models/starter-plgr.js` es un generador **paramétrico** en three.js (metros, piñón hacia +X,
+  cada grupo con su desplazamiento `explode`). No es un escaneo: sus medidas son aproximadas.
+  `models/info-cards.js` dibuja las fichas 3D que viajan dentro del GLB, porque Scene Viewer y
+  Quick Look no muestran la página, solo el modelo.
+- Proceso para agregar una pieza (comandos en `README.md`): `extract.mjs` → `cutout.py` →
+  `build-model.mjs` (corre el generador dentro de Chromium con Playwright y exporta `model.glb`
+  y `model-ar.glb`) → `blender_pipeline.py` (bisel, atlas UV, horneado de oclusión, normales y
+  rugosidad → `model-hq*.glb`; y 24 renders → `spin/*.webp`).
+- La extracción lee `let npc = {…}` embebido en la página del producto y el endpoint
+  `productos/getApp`. Se hace fuera del navegador porque el catálogo no envía cabeceras CORS.
+  Si ciosa.com cambia su HTML, `extract.mjs` y `fetch_brands.mjs` dejan de funcionar: es el
+  punto más frágil.
+- No tiene prueba automática propia (la página se verificó a mano con capturas). Es un hueco.
+
+## 3c. Cable THW (`cable-thw.html`)
+
+Página única y autónoma: vista explotada 3D de un cable THW-LS / THHW-LS calibre 12 AWG. Un
+deslizador o la rueda del ratón retrae el aislamiento de PVC y deja ver los 7 hilos de cobre, con
+etiquetas técnicas tipo CAD; permite cambiar el color del forro y tiene una «Vista auto».
+
+- Usa three.js 0.183.2 **desde el CDN jsdelivr** por `importmap` (OrbitControls, RoomEnvironment
+  y bloom). Es la única pieza que **necesita internet** para abrir; para dejarla sin red hay
+  que servir three desde `node_modules` o empaquetarla como se hizo con `build-single.mjs`.
+- No tiene modo AR ni prueba automática.
+
 ## 4. Decisiones que no hay que deshacer sin motivo
 
 1. **Los recursos se cargan del mismo origen y en un solo archivo** (`assets.json`). Con imágenes
@@ -175,21 +213,67 @@ Quick Look solo muestra el modelo.
 - Los datos son un archivo estático: no hay conexión al WMS.
 - La respuesta «por voz» usa las API de voz del navegador; no hay modelo de lenguaje.
 
-## 7. Siguientes pasos razonables
+## 7. Pendientes, en orden
 
-1. Validar la AR en teléfonos reales y corregir lo que salga.
-2. Hosting propio con HTTPS (cualquier estático sirve) y `WMS_URL` apuntando ahí, en lugar del
-   espejo de githack, que muestra una página intermedia.
-3. Conectar al WMS: un endpoint que entregue el mismo esquema de `pedidos.json` (ver
-   `import_orders.py`); en la página basta cambiar `cargaDatos()`.
-4. Sustituir `intencion()` por un modelo de lenguaje con herramientas (las cinco intenciones son
-   las herramientas) si se quieren preguntas libres; mantener las expresiones como respaldo sin red.
-5. Reglas de estiba reales (peso abajo, frágil arriba, no partir familias) en `packing.js`.
+Cada punto dice qué hacer y cómo saber que quedó. Los marcados **(dueño)** necesitan una decisión
+o una acción de la persona; pregúntale y sigue con los demás mientras tanto.
+
+**Pedidos del WMS (línea activa)**
+
+1. **Validar la AR en teléfonos reales (dueño).** Android con Chrome (WebXR y, sin WebXR, Scene
+   Viewer) e iPhone con Safari (Quick Look). Revisar: escala real de la tarima (1.20 × 1.00 m),
+   que se vean texturas y logotipos, que la fila de pedidos responda dentro de la sesión en
+   Android, y el interruptor «Tarima virtual». Listo cuando el dueño confirme cada caso o haya
+   un reporte de lo que falló.
+2. **Hosting propio con HTTPS (dueño decide dónde).** Cualquier estático sirve (GitHub Pages,
+   Cloudflare Pages, Netlify, S3 + CloudFront, Nginx). Publicar la carpeta `ar-catalog/` tal
+   cual y empaquetar con `WMS_URL=https://…/wms/index.html npm run wms:single`. Listo cuando el
+   QR del HTML único abra el sitio propio sin la página intermedia de githack.
+3. **Agregar Playwright a `devDependencies`** y un `npm test` que corra `wms:packing`,
+   `wms:test` y `wms:single:test`; después, un flujo de CI que lo ejecute solo cuando cambie
+   `ar-catalog/**` (el CI actual es del proyecto Python; no lo rompas).
+4. **Datos reales del WMS (dueño entrega acceso o un Excel con cliente).** Un endpoint o una
+   exportación periódica con el esquema de `pedidos.json`; en la página basta cambiar
+   `cargaDatos()`. Probar el camino «agrupar por cliente», que hoy no tiene datos reales.
+   Resolver con el dueño los renglones sin medidas (¿medida por defecto, excluir, avisar?).
+5. **Reglas de estiba reales** en `packing.js`: peso abajo, frágil arriba, orientación
+   obligatoria, límite de aplastamiento, centro de gravedad. Ampliar `check-packing.mjs` con
+   cada regla nueva. Las reglas concretas las define el almacén **(dueño)**.
+6. **Preguntas libres con un modelo de lenguaje** (opcional). Las cinco intenciones pasan a ser
+   herramientas (`tablero`, `tarima`, `capacidad`, `simula`, `reinicia`, más `quitar_pedido`);
+   la llamada al modelo va en un backend pequeño para no exponer la llave en la página, y
+   `intencion()` queda de respaldo sin red. Requiere llave y proveedor **(dueño)**.
+7. **Rendimiento en teléfonos modestos**: la tarima pesa ≈ 2 MB en GLB y ≈ 9 MB en USDZ. Medir
+   en un equipo real antes de optimizar; opciones: texturas a 512, compresión KTX2/Basis.
+8. **Accesibilidad**: no se ha auditado (contraste del naranja con texto blanco, foco, lector
+   de pantalla, `prefers-reduced-motion` ya se respeta en la animación).
+
+**Catálogo AR**
+
+9. Prueba automática de `index.html` al estilo de `build-wms.mjs` (cargar ambas piezas, cambiar
+   de modo, abrir fichas y puntos de detalle, explosionar).
+10. Más piezas: hoy solo hay generador para marchas tipo PLGR. La vía realista para crecer no
+    es escribir un generador por pieza sino conseguir modelos fieles (CAD del fabricante,
+    fotogrametría con 40–80 fotos, o un servicio de imagen a 3D) **(dueño decide)**. La app no
+    cambia: se deja el `.glb` en `catalog/<codigo>/` y se apunta en `product.json`.
+11. Hacer robusta la extracción ante cambios de ciosa.com (errores claros cuando no encuentre
+    `npc`), o pedir al dueño una fuente oficial de datos del catálogo.
+
+**Cable THW**
+
+12. Quitar la dependencia del CDN (servir three localmente o empaquetar en un solo archivo).
+13. Modo AR, si el dueño lo quiere: exportar el cable a GLB y usar `<model-viewer>` como en
+    las otras dos piezas.
+
+**Repositorio**
+
+14. **(dueño)** Decidir si `ar-catalog/` se separa a un repositorio propio y si debe ser privado
+    (contiene un Excel de pedidos y logotipos de marcas). Ver `../AGENTS.md` §2.
 
 ## 8. Reglas de trabajo en este repositorio
 
-- Rama de desarrollo usada hasta ahora: `claude/quirky-allen-s6z4n8`. No abras pull requests sin
-  que te lo pidan.
+- Rama de desarrollo usada hasta ahora: `claude/quirky-allen-s6z4n8` (no hay `main`; ver
+  `../AGENTS.md` §2). No abras pull requests sin que te lo pidan.
 - Antes de cada commit que toque `wms/`: `npm run wms:packing` y `npm run wms:test`. Si cambian
   las escenas, `npm run wms:save` para regenerar los GLB estáticos.
 - Si cambias `wms/assets/`, corre `npm run wms:assets` y versiona `assets.json`.
