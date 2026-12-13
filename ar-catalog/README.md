@@ -1,5 +1,7 @@
 # Catálogo AR de autopartes
 
+> ¿Vas a continuar el desarrollo (tú o un agente de IA)? Empieza por [`AGENTS.md`](AGENTS.md).
+
 Web app (sin build, HTML + JS estático) que toma una pieza de un catálogo web y
 la muestra en **realidad aumentada**: modelo 3D a escala real con puntos de
 detalle, vista explosionada y fichas de **descripción, características técnicas
@@ -119,14 +121,14 @@ pendientes y muestra la respuesta en 3D/AR a escala real:
    pedidos reales), recalcula cuántas tarimas se requieren y las muestra en fila. «Quita los simulados» los borra.
 
 ```bash
-python3 tools/import_orders.py pedidos.xlsx   # Excel del WMS → wms/pedidos.json
+python3 tools/import_orders.py wms/datos/muestra_10_pedidos_2026-12-10.xlsx   # Excel del WMS → wms/pedidos.json
 node tools/build-wms.mjs --save               # prueba la página y guarda tablero.glb / tarima.glb
 ```
 
 - `wms/packing.js`: acomodo (tarima 1.20 × 1.00 m, 1.50 m de carga, 1 000 kg; se cambia en `TARIMA`).
   Es un plan aproximado: no valida aplastamiento ni centro de gravedad.
 - `wms/glb.js` + `wms/scenes.js`: generan el GLB en el navegador, sin dependencias.
-- `tools/blender_wms.py --logos <carpeta>`: hornea en Blender (Cycles) la tarima de madera, el
+- `tools/blender_wms.py --logos tools/logos`: hornea en Blender (Cycles) la tarima de madera, el
   mueble de la pantalla y el cartón de cada marca con su logotipo → `wms/assets/`. La escena
   se arma con esas piezas y una animación que carga cada tarima capa por capa.
 - `wms/styles.css`: letra y colores de ciosa.com (Swiss 721 / Helvetica, naranja #ff8300 y grises).
